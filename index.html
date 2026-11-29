@@ -11,19 +11,22 @@
     <meta name="twitter:card" content="summary_large_image" />
     <style>
       :root {
-        --bg: #0f172a;
-        --card: #1e293b;
-        --card-border: rgba(248, 250, 252, 0.12);
-        --text: #f8fafc;
-        --text-muted: #94a3b8;
-        --accent: #3b82f6;
-        --accent-hover: #2563eb;
-        --danger: #ef4444;
-        --danger-hover: #dc2626;
-        --success: #22c55e;
-        --success-hover: #16a34a;
-        --neutral-btn: #334155;
-        --neutral-btn-hover: #475569;
+        --bg: #fbf9f6;
+        --card: #ffffff;
+        --card-surface: #f7f4ef;
+        --card-border: rgba(36, 31, 40, 0.08);
+        --text: #241f28;
+        --text-muted: #7b7182;
+        --accent: #f58d3d;
+        --accent-hover: #e87a2a;
+        --lavender: #c7b5e8;
+        --peach: #fbc492;
+        --danger: #ef5350;
+        --danger-hover: #dc3f3c;
+        --success: #2cc173;
+        --success-hover: #21a962;
+        --neutral-btn: #f3efe9;
+        --neutral-btn-hover: #e9e2d8;
       }
 
       * {
@@ -38,7 +41,7 @@
         height: 100dvh;
         background-color: var(--bg);
         color: var(--text);
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
         -webkit-font-smoothing: antialiased;
         overflow: hidden;
       }
@@ -52,7 +55,11 @@
         align-items: center;
         justify-content: center;
         padding: 16px;
-        background-color: var(--bg);
+        background:
+          radial-gradient(circle at 15% 15%, rgba(250, 152, 70, 0.22) 0%, transparent 48%),
+          radial-gradient(circle at 85% 20%, rgba(196, 174, 232, 0.3) 0%, transparent 50%),
+          radial-gradient(circle at 50% 95%, rgba(251, 196, 146, 0.18) 0%, transparent 45%),
+          var(--bg);
       }
 
       .hidden {
@@ -64,12 +71,14 @@
         max-width: 420px;
         background-color: var(--card);
         border: 1px solid var(--card-border);
-        border-radius: 16px;
-        padding: 24px;
+        border-radius: 28px;
+        padding: 22px;
         display: flex;
         flex-direction: column;
         gap: 18px;
-        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+        box-shadow:
+          0 24px 60px rgba(132, 102, 94, 0.14),
+          0 4px 16px rgba(36, 31, 40, 0.04);
         z-index: 10;
       }
 
@@ -77,43 +86,47 @@
         display: flex;
         flex-direction: column;
         gap: 6px;
+        padding: 18px 20px;
+        border-radius: 20px;
+        background: linear-gradient(135deg, rgba(250, 152, 70, 0.24) 0%, rgba(199, 181, 232, 0.32) 100%);
+        border: 1px solid rgba(255, 255, 255, 0.7);
       }
 
       .app-title {
-        font-size: 1.25rem;
+        font-size: 1.35rem;
         font-weight: 700;
-        letter-spacing: -0.01em;
+        letter-spacing: -0.02em;
         color: var(--text);
       }
 
       .status-line {
         font-size: 0.875rem;
-        font-weight: 500;
+        font-weight: 600;
         color: var(--text-muted);
       }
 
       .status-line.ready {
-        color: #38bdf8;
+        color: #158f65;
       }
 
       .status-line.calling {
-        color: #fbbf24;
+        color: #d96b1f;
       }
 
       .mode-tabs {
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 6px;
-        padding: 4px;
-        background-color: var(--bg);
+        padding: 5px;
+        background-color: var(--card-surface);
         border: 1px solid var(--card-border);
-        border-radius: 10px;
+        border-radius: 16px;
       }
 
       .mode-tab {
-        min-height: 36px;
-        padding: 6px 10px;
-        border-radius: 7px;
+        min-height: 38px;
+        padding: 6px 12px;
+        border-radius: 12px;
         background-color: transparent;
         color: var(--text-muted);
         font-size: 0.875rem;
@@ -121,20 +134,20 @@
       }
 
       .mode-tab.active {
-        background-color: var(--card);
+        background-color: #ffffff;
         color: var(--text);
-        border: 1px solid var(--card-border);
+        box-shadow: 0 4px 12px rgba(36, 31, 40, 0.08);
       }
 
       .error-banner {
         display: flex;
         flex-direction: column;
         gap: 12px;
-        padding: 14px;
-        background-color: rgba(239, 68, 68, 0.14);
-        border: 1px solid rgba(239, 68, 68, 0.45);
-        border-radius: 12px;
-        color: #fecaca;
+        padding: 14px 16px;
+        background-color: #fef2f2;
+        border: 1px solid rgba(239, 83, 80, 0.3);
+        border-radius: 16px;
+        color: #b91c1c;
         font-size: 0.875rem;
         line-height: 1.45;
       }
@@ -149,6 +162,7 @@
         font-size: 0.8125rem;
         font-weight: 600;
         color: var(--text-muted);
+        padding-left: 2px;
       }
 
       .id-row {
@@ -160,11 +174,11 @@
       .id-readonly {
         flex: 1;
         min-width: 0;
-        height: 44px;
-        padding: 0 14px;
-        background-color: var(--bg);
+        height: 46px;
+        padding: 0 16px;
+        background-color: var(--card-surface);
         border: 1px solid var(--card-border);
-        border-radius: 10px;
+        border-radius: 14px;
         color: var(--text);
         font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
         font-size: 1.125rem;
@@ -177,11 +191,11 @@
 
       .peer-input {
         width: 100%;
-        height: 46px;
-        padding: 0 14px;
-        background-color: var(--bg);
+        height: 48px;
+        padding: 0 16px;
+        background-color: var(--card-surface);
         border: 1px solid var(--card-border);
-        border-radius: 10px;
+        border-radius: 14px;
         color: var(--text);
         font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
         font-size: 1rem;
@@ -189,36 +203,42 @@
         letter-spacing: 0.1em;
         text-transform: uppercase;
         outline: none;
-        transition: border-color 0.15s ease;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
       }
 
       .peer-input:focus {
+        background-color: #ffffff;
         border-color: var(--accent);
+        box-shadow: 0 0 0 4px rgba(245, 141, 61, 0.16);
       }
 
       .peer-input::placeholder {
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
         letter-spacing: normal;
         font-weight: 400;
         text-transform: none;
-        color: #64748b;
+        color: #9b91a2;
       }
 
       button {
         cursor: pointer;
         border: none;
-        border-radius: 10px;
+        border-radius: 14px;
         font-family: inherit;
         font-size: 0.9375rem;
         font-weight: 600;
-        min-height: 44px;
-        padding: 10px 14px;
+        min-height: 46px;
+        padding: 10px 16px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
         gap: 8px;
         white-space: nowrap;
-        transition: background-color 0.15s ease, opacity 0.15s ease;
+        transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+      }
+
+      button:active:not(:disabled) {
+        transform: scale(0.98);
       }
 
       button:disabled {
@@ -227,18 +247,21 @@
       }
 
       .btn-primary {
-        background-color: var(--accent);
+        background: linear-gradient(135deg, #fa9746 0%, #f07a32 100%);
         color: #ffffff;
         width: 100%;
+        box-shadow: 0 10px 24px rgba(240, 122, 50, 0.28);
       }
 
       .btn-primary:hover:not(:disabled) {
-        background-color: var(--accent-hover);
+        background: linear-gradient(135deg, #f38834 0%, #e46c24 100%);
+        box-shadow: 0 12px 26px rgba(240, 122, 50, 0.36);
       }
 
       .btn-neutral {
         background-color: var(--neutral-btn);
         color: var(--text);
+        border: 1px solid rgba(36, 31, 40, 0.06);
       }
 
       .btn-neutral:hover:not(:disabled) {
@@ -246,22 +269,23 @@
       }
 
       .btn-danger {
-        background-color: var(--danger);
+        background: linear-gradient(135deg, #f45c5c 0%, #e04242 100%);
         color: #ffffff;
+        box-shadow: 0 8px 18px rgba(224, 66, 66, 0.24);
       }
 
       .btn-danger:hover:not(:disabled) {
-        background-color: var(--danger-hover);
+        background: linear-gradient(135deg, #eb4b4b 0%, #cf3535 100%);
       }
 
       .btn-success {
-        background-color: var(--success);
-        color: #052e16;
+        background: linear-gradient(135deg, #34c77b 0%, #22b068 100%);
+        color: #ffffff;
+        box-shadow: 0 8px 18px rgba(34, 176, 104, 0.24);
       }
 
       .btn-success:hover:not(:disabled) {
-        background-color: var(--success-hover);
-        color: #ffffff;
+        background: linear-gradient(135deg, #29b96f 0%, #1c9c5b 100%);
       }
 
       .group-actions-row {
@@ -272,7 +296,7 @@
 
       .hint-text {
         font-size: 0.78rem;
-        line-height: 1.4;
+        line-height: 1.45;
         color: var(--text-muted);
       }
 
@@ -293,20 +317,20 @@
         transform: translateX(-50%);
         width: calc(100% - 32px);
         max-width: 420px;
-        background-color: var(--card);
-        border: 1px solid rgba(59, 130, 246, 0.45);
-        border-radius: 14px;
-        padding: 16px;
+        background-color: #ffffff;
+        border: 1px solid rgba(245, 141, 61, 0.35);
+        border-radius: 22px;
+        padding: 18px;
         display: flex;
         flex-direction: column;
         gap: 14px;
-        box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55);
+        box-shadow: 0 22px 48px rgba(132, 102, 94, 0.22);
         z-index: 40;
       }
 
       .incoming-text {
-        font-size: 0.9375rem;
-        font-weight: 600;
+        font-size: 0.95rem;
+        font-weight: 700;
         color: var(--text);
       }
 
@@ -315,14 +339,14 @@
         top: 20px;
         left: 50%;
         transform: translateX(-50%);
-        padding: 10px 18px;
-        background-color: var(--card);
+        padding: 10px 20px;
+        background-color: #ffffff;
         border: 1px solid var(--card-border);
-        border-radius: 10px;
+        border-radius: 999px;
         color: var(--text);
         font-size: 0.875rem;
         font-weight: 600;
-        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+        box-shadow: 0 12px 30px rgba(36, 31, 40, 0.14);
         z-index: 50;
       }
 
@@ -331,7 +355,7 @@
         inset: 0;
         width: 100%;
         height: 100dvh;
-        background-color: #020617;
+        background-color: #19151d;
         z-index: 30;
       }
 
@@ -340,19 +364,19 @@
         height: 100%;
         object-fit: cover;
         display: block;
-        background-color: #020617;
+        background-color: #19151d;
       }
 
       .group-grid {
         width: 100%;
         height: 100%;
         display: grid;
-        gap: 8px;
-        padding: 64px 12px 92px 12px;
+        gap: 10px;
+        padding: 68px 12px 96px 12px;
         grid-template-columns: 1fr;
         align-content: stretch;
         justify-content: stretch;
-        background-color: #020617;
+        background-color: #19151d;
       }
 
       .group-grid.single-remote {
@@ -370,10 +394,10 @@
         width: 100%;
         height: 100%;
         min-height: 0;
-        border-radius: 12px;
+        border-radius: 20px;
         overflow: hidden;
-        background-color: #0f172a;
-        border: 1px solid var(--card-border);
+        background-color: #241e2b;
+        border: 1px solid rgba(255, 255, 255, 0.12);
       }
 
       .group-grid.single-remote .remote-tile {
@@ -390,15 +414,16 @@
 
       .remote-tile-label {
         position: absolute;
-        left: 10px;
-        bottom: 10px;
-        padding: 4px 8px;
-        border-radius: 6px;
-        background-color: rgba(15, 23, 42, 0.72);
+        left: 12px;
+        bottom: 12px;
+        padding: 5px 10px;
+        border-radius: 999px;
+        background-color: rgba(255, 255, 255, 0.9);
         font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
         font-size: 0.75rem;
-        font-weight: 600;
+        font-weight: 700;
         color: var(--text);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
       }
 
       .waiting-overlay {
@@ -408,15 +433,19 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 12px;
+        gap: 10px;
         padding: 24px;
         text-align: center;
-        color: var(--text-muted);
+        color: rgba(248, 250, 252, 0.78);
         pointer-events: none;
       }
 
+      .waiting-overlay .hint-text {
+        color: rgba(248, 250, 252, 0.6);
+      }
+
       .waiting-overlay strong {
-        color: var(--text);
+        color: #fb9a49;
         font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
         letter-spacing: 0.08em;
       }
@@ -432,44 +461,48 @@
       }
 
       .call-timer {
-        padding: 8px 12px;
-        background-color: rgba(15, 23, 42, 0.75);
-        border: 1px solid var(--card-border);
-        border-radius: 8px;
+        padding: 8px 14px;
+        background-color: rgba(255, 255, 255, 0.92);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.65);
+        border-radius: 999px;
         font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
         font-size: 0.875rem;
-        font-weight: 600;
+        font-weight: 700;
         font-variant-numeric: tabular-nums;
         color: var(--text);
+        box-shadow: 0 8px 22px rgba(18, 14, 24, 0.2);
       }
 
       .group-badge-btn {
         min-height: 36px;
-        padding: 6px 10px;
-        background-color: rgba(30, 41, 59, 0.85);
-        border: 1px solid var(--card-border);
-        border-radius: 8px;
+        padding: 6px 14px;
+        background-color: rgba(255, 255, 255, 0.92);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.65);
+        border-radius: 999px;
         font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
         font-size: 0.8125rem;
-        font-weight: 600;
+        font-weight: 700;
         color: var(--text);
+        box-shadow: 0 8px 22px rgba(18, 14, 24, 0.2);
       }
 
       .group-badge-btn:hover {
-        background-color: var(--neutral-btn);
+        background-color: #ffffff;
       }
 
       .local-pip {
         position: absolute;
         right: 16px;
-        bottom: 92px;
+        bottom: 96px;
         width: 120px;
         aspect-ratio: 3 / 4;
-        border-radius: 12px;
+        border-radius: 20px;
         overflow: hidden;
-        background-color: var(--card);
-        border: 1px solid rgba(248, 250, 252, 0.22);
-        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+        background-color: #241e2b;
+        border: 2px solid rgba(255, 255, 255, 0.88);
+        box-shadow: 0 16px 36px rgba(18, 14, 24, 0.35);
         z-index: 35;
       }
 
@@ -492,10 +525,11 @@
         align-items: center;
         gap: 8px;
         padding: 10px;
-        background-color: rgba(30, 41, 59, 0.88);
-        backdrop-filter: blur(10px);
-        border: 1px solid var(--card-border);
-        border-radius: 14px;
+        background-color: rgba(255, 255, 255, 0.92);
+        backdrop-filter: blur(14px);
+        border: 1px solid rgba(255, 255, 255, 0.65);
+        border-radius: 22px;
+        box-shadow: 0 18px 40px rgba(18, 14, 24, 0.28);
         z-index: 36;
       }
 
@@ -503,6 +537,7 @@
         flex: 1;
         padding: 10px 8px;
         font-size: 0.8125rem;
+        border-radius: 14px;
       }
 
       .control-icon {
@@ -514,15 +549,15 @@
       @media (min-width: 640px) {
         .group-grid.multi-remote {
           grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-          padding: 72px 24px 104px 24px;
-          gap: 12px;
+          padding: 74px 24px 108px 24px;
+          gap: 14px;
         }
 
         .local-pip {
           width: 180px;
           aspect-ratio: 16 / 9;
           right: 24px;
-          bottom: 100px;
+          bottom: 104px;
         }
 
         .controls-bar {
@@ -696,9 +731,23 @@
           },
           video: {
             facingMode: "user",
-            width: { ideal: 640, max: 1280 },
-            height: { ideal: 360, max: 720 },
-            frameRate: { ideal: 15, max: 24 }
+            width: { ideal: 1920, max: 1920 },
+            height: { ideal: 1080, max: 1080 },
+            frameRate: { ideal: 30, max: 30 }
+          }
+        };
+
+        const FALLBACK_MEDIA_CONSTRAINTS = {
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true
+          },
+          video: {
+            facingMode: "user",
+            width: { ideal: 1280, max: 1280 },
+            height: { ideal: 720, max: 720 },
+            frameRate: { ideal: 24, max: 24 }
           }
         };
 
@@ -773,6 +822,7 @@
         let groupCalls = new Map();
         let groupTiles = new Map();
         let groupStreams = new Map();
+        let pcMonitors = new Map();
 
         function generateCode() {
           let result = "";
@@ -969,51 +1019,265 @@
           }
         }
 
-        function getTargetBitrate() {
-          if (callMode !== "group") {
-            return 300000;
-          }
-          const remoteCount = Math.max(1, groupCalls.size);
-          return Math.max(120000, Math.floor(450000 / remoteCount));
-        }
+        const QUALITY_TIERS = [
+          { maxBitrate: 85000, scaleDown: 4, maxFramerate: 10, degradation: "maintain-framerate" },
+          { maxBitrate: 220000, scaleDown: 2.5, maxFramerate: 15, degradation: "maintain-framerate" },
+          { maxBitrate: 550000, scaleDown: 1.5, maxFramerate: 24, degradation: "balanced" },
+          { maxBitrate: 1200000, scaleDown: 1.2, maxFramerate: 24, degradation: "balanced" },
+          { maxBitrate: 2500000, scaleDown: 1, maxFramerate: 30, degradation: "balanced" }
+        ];
 
-        async function applyAdaptiveBitrate(pc) {
-          if (!pc || typeof pc.getSenders !== "function") {
+        function preferLowBandwidthCodecs(pc) {
+          if (!pc || typeof pc.getTransceivers !== "function" || typeof RTCRtpSender === "undefined" || typeof RTCRtpSender.getCapabilities !== "function") {
             return;
           }
-          const maxBitrate = getTargetBitrate();
-          const senders = pc.getSenders();
-          for (let i = 0; i < senders.length; i++) {
-            const sender = senders[i];
-            if (sender.track && sender.track.kind === "video") {
+          try {
+            const videoCaps = RTCRtpSender.getCapabilities("video");
+            if (videoCaps && Array.isArray(videoCaps.codecs)) {
+              const preferred = [];
+              const fallback = [];
+              videoCaps.codecs.forEach(function (codec) {
+                const mime = (codec.mimeType || "").toLowerCase();
+                if (mime === "video/vp9" || mime === "video/h264") {
+                  preferred.push(codec);
+                } else {
+                  fallback.push(codec);
+                }
+              });
+              const ordered = preferred.concat(fallback);
+              pc.getTransceivers().forEach(function (transceiver) {
+                if (
+                  typeof transceiver.setCodecPreferences === "function" &&
+                  transceiver.sender &&
+                  transceiver.sender.track &&
+                  transceiver.sender.track.kind === "video"
+                ) {
+                  try {
+                    transceiver.setCodecPreferences(ordered);
+                  } catch (err) {}
+                }
+              });
+            }
+          } catch (err) {}
+        }
+
+        async function safeSetParams(sender, applyFull, applyCore, applyMin) {
+          const attempts = [applyFull, applyCore, applyMin];
+          for (let i = 0; i < attempts.length; i++) {
+            try {
               const params = sender.getParameters();
               if (!params.encodings || params.encodings.length === 0) {
                 params.encodings = [{}];
               }
-              params.encodings[0].maxBitrate = maxBitrate;
-              params.degradationPreference = "maintain-framerate";
-              try {
-                await sender.setParameters(params);
-              } catch (err) {
-                try {
-                  const fallbackParams = sender.getParameters();
-                  if (!fallbackParams.encodings || fallbackParams.encodings.length === 0) {
-                    fallbackParams.encodings = [{}];
-                  }
-                  fallbackParams.encodings[0].maxBitrate = maxBitrate;
-                  await sender.setParameters(fallbackParams);
-                } catch (innerErr) {
-                  console.warn("Unable to set video bitrate parameters:", innerErr);
+              attempts[i](params);
+              await sender.setParameters(params);
+              return;
+            } catch (err) {}
+          }
+        }
+
+        async function prioritizeAudioSender(pc) {
+          if (!pc || typeof pc.getSenders !== "function") {
+            return;
+          }
+          const senders = pc.getSenders();
+          for (let i = 0; i < senders.length; i++) {
+            const sender = senders[i];
+            if (sender.track && sender.track.kind === "audio") {
+              await safeSetParams(
+                sender,
+                function (params) {
+                  params.encodings[0].maxBitrate = 32000;
+                  params.encodings[0].priority = "high";
+                  params.encodings[0].networkPriority = "high";
+                },
+                function (params) {
+                  params.encodings[0].maxBitrate = 32000;
+                  params.encodings[0].priority = "high";
+                },
+                function (params) {
+                  params.encodings[0].maxBitrate = 32000;
                 }
-              }
+              );
             }
           }
+        }
+
+        async function applyQualityTier(pc, tierIndex) {
+          if (!pc || typeof pc.getSenders !== "function") {
+            return;
+          }
+          const clampedTier = Math.max(0, Math.min(QUALITY_TIERS.length - 1, tierIndex));
+          const tier = QUALITY_TIERS[clampedTier];
+          const peerDivider = callMode === "group" ? Math.max(1, groupCalls.size) : 1;
+          const scaledBitrate = Math.max(65000, Math.floor(tier.maxBitrate / peerDivider));
+          const scaledDown = callMode === "group" && peerDivider >= 2 ? Math.max(tier.scaleDown, 2) : tier.scaleDown;
+
+          const senders = pc.getSenders();
+          for (let i = 0; i < senders.length; i++) {
+            const sender = senders[i];
+            if (sender.track && sender.track.kind === "video") {
+              await safeSetParams(
+                sender,
+                function (params) {
+                  params.encodings[0].maxBitrate = scaledBitrate;
+                  params.encodings[0].scaleResolutionDownBy = scaledDown;
+                  params.encodings[0].maxFramerate = tier.maxFramerate;
+                  params.encodings[0].priority = "low";
+                  params.encodings[0].networkPriority = "low";
+                  params.degradationPreference = tier.degradation;
+                },
+                function (params) {
+                  params.encodings[0].maxBitrate = scaledBitrate;
+                  params.encodings[0].scaleResolutionDownBy = scaledDown;
+                  params.encodings[0].maxFramerate = tier.maxFramerate;
+                },
+                function (params) {
+                  params.encodings[0].maxBitrate = scaledBitrate;
+                }
+              );
+            }
+          }
+        }
+
+        function stopQualityMonitor(pc) {
+          if (!pc) return;
+          const monitor = pcMonitors.get(pc);
+          if (monitor) {
+            clearInterval(monitor.intervalId);
+            pcMonitors.delete(pc);
+          }
+        }
+
+        function stopAllQualityMonitors() {
+          pcMonitors.forEach(function (monitor) {
+            clearInterval(monitor.intervalId);
+          });
+          pcMonitors.clear();
+        }
+
+        function startQualityMonitor(pc) {
+          if (!pc) return;
+          preferLowBandwidthCodecs(pc);
+          prioritizeAudioSender(pc);
+
+          const existing = pcMonitors.get(pc);
+          if (existing) {
+            applyQualityTier(pc, existing.tier);
+            return;
+          }
+
+          const initialTier = callMode === "group" ? 1 : 2;
+          const state = {
+            tier: initialTier,
+            prevSent: 0,
+            prevLost: 0,
+            intervalId: null
+          };
+
+          applyQualityTier(pc, state.tier);
+
+          state.intervalId = setInterval(async function () {
+            if (!pc || pc.connectionState === "closed" || pc.iceConnectionState === "closed") {
+              stopQualityMonitor(pc);
+              return;
+            }
+            if (typeof pc.getStats !== "function") {
+              return;
+            }
+            try {
+              const stats = await pc.getStats();
+              let rtt = null;
+              let fractionLost = null;
+              let totalLost = 0;
+              let totalSent = 0;
+              let availBitrate = null;
+
+              stats.forEach(function (report) {
+                if (report.type === "remote-inbound-rtp" && report.kind === "video") {
+                  if (typeof report.roundTripTime === "number") {
+                    rtt = report.roundTripTime;
+                  }
+                  if (typeof report.fractionLost === "number") {
+                    fractionLost = report.fractionLost;
+                  }
+                  if (typeof report.packetsLost === "number") {
+                    totalLost = Math.max(0, report.packetsLost);
+                  }
+                } else if (report.type === "outbound-rtp" && report.kind === "video") {
+                  if (typeof report.packetsSent === "number") {
+                    totalSent = report.packetsSent;
+                  }
+                } else if (report.type === "candidate-pair" && (report.nominated || report.state === "succeeded")) {
+                  if (typeof report.currentRoundTripTime === "number" && rtt === null) {
+                    rtt = report.currentRoundTripTime;
+                  }
+                  if (typeof report.availableOutgoingBitrate === "number") {
+                    availBitrate = report.availableOutgoingBitrate;
+                  }
+                }
+              });
+
+              let lossRate = fractionLost;
+              if (lossRate === null && totalSent > state.prevSent) {
+                const deltaSent = totalSent - state.prevSent;
+                const deltaLost = Math.max(0, totalLost - state.prevLost);
+                lossRate = deltaLost / Math.max(1, deltaSent + deltaLost);
+              }
+              state.prevSent = totalSent;
+              state.prevLost = totalLost;
+
+              const peerDivider = callMode === "group" ? Math.max(1, groupCalls.size) : 1;
+              const perPeerAvail = availBitrate !== null ? availBitrate / peerDivider : null;
+              let nextTier = state.tier;
+
+              if (
+                (lossRate !== null && lossRate >= 0.08) ||
+                (rtt !== null && rtt >= 0.55) ||
+                (perPeerAvail !== null && perPeerAvail < 180000)
+              ) {
+                nextTier = 0;
+              } else if (
+                (lossRate !== null && lossRate >= 0.04) ||
+                (rtt !== null && rtt >= 0.32) ||
+                (perPeerAvail !== null && perPeerAvail < 450000)
+              ) {
+                nextTier = Math.min(state.tier, 1);
+              } else if (
+                (lossRate !== null && lossRate >= 0.02) ||
+                (rtt !== null && rtt >= 0.2) ||
+                (perPeerAvail !== null && perPeerAvail < 1000000)
+              ) {
+                nextTier = Math.min(Math.max(state.tier, 1), 2);
+              } else if (
+                (lossRate !== null && lossRate >= 0.01) ||
+                (rtt !== null && rtt >= 0.13) ||
+                (perPeerAvail !== null && perPeerAvail < 2000000)
+              ) {
+                nextTier = Math.min(3, Math.max(state.tier, 2) + (state.tier < 3 ? 1 : 0));
+              } else if (
+                (lossRate === null || lossRate < 0.01) &&
+                (rtt === null || rtt < 0.12) &&
+                (perPeerAvail === null || perPeerAvail >= 2000000)
+              ) {
+                nextTier = Math.min(4, state.tier + 1);
+              }
+
+              if (nextTier !== state.tier) {
+                state.tier = nextTier;
+                await applyQualityTier(pc, state.tier);
+              }
+            } catch (err) {}
+          }, 3000);
+
+          pcMonitors.set(pc, state);
         }
 
         function refreshAllGroupBitrates() {
           groupCalls.forEach(function (call) {
             if (call && call.peerConnection) {
-              applyAdaptiveBitrate(call.peerConnection);
+              const monitor = pcMonitors.get(call.peerConnection);
+              applyQualityTier(call.peerConnection, monitor ? monitor.tier : 1);
             }
           });
         }
@@ -1091,6 +1355,7 @@
         function removeGroupParticipant(remotePeerId) {
           const call = groupCalls.get(remotePeerId);
           if (call) {
+            stopQualityMonitor(call.peerConnection);
             groupCalls.delete(remotePeerId);
             try {
               call.close();
@@ -1168,6 +1433,7 @@
             } catch (err) {}
             pendingCall = null;
           }
+          stopAllQualityMonitors();
           closeControlConnection();
           cleanupGroupState();
           remoteVideo.srcObject = null;
@@ -1195,7 +1461,7 @@
               setState(STATES.IN_CALL);
               startTimer();
             }
-            applyAdaptiveBitrate(call.peerConnection);
+            startQualityMonitor(call.peerConnection);
           });
 
           call.on("close", function () {
@@ -1210,10 +1476,11 @@
 
           const pc = call.peerConnection;
           if (pc) {
+            preferLowBandwidthCodecs(pc);
             pc.addEventListener("connectionstatechange", function () {
               if (activeCall !== call) return;
               if (pc.connectionState === "connected") {
-                applyAdaptiveBitrate(pc);
+                startQualityMonitor(pc);
               } else if (pc.connectionState === "failed" || pc.connectionState === "closed") {
                 endActiveSession(true);
               }
@@ -1222,7 +1489,7 @@
             pc.addEventListener("iceconnectionstatechange", function () {
               if (activeCall !== call) return;
               if (pc.iceConnectionState === "connected" || pc.iceConnectionState === "completed") {
-                applyAdaptiveBitrate(pc);
+                startQualityMonitor(pc);
               } else if (pc.iceConnectionState === "failed" || pc.iceConnectionState === "closed") {
                 endActiveSession(true);
               }
@@ -1239,7 +1506,7 @@
           call.on("stream", function (remoteStream) {
             if (groupCalls.get(remotePeerId) !== call || callMode !== "group") return;
             addGroupRemoteStream(remotePeerId, remoteStream);
-            applyAdaptiveBitrate(call.peerConnection);
+            startQualityMonitor(call.peerConnection);
           });
 
           call.on("close", function () {
@@ -1254,10 +1521,11 @@
 
           const pc = call.peerConnection;
           if (pc) {
+            preferLowBandwidthCodecs(pc);
             pc.addEventListener("connectionstatechange", function () {
               if (groupCalls.get(remotePeerId) !== call) return;
               if (pc.connectionState === "connected") {
-                applyAdaptiveBitrate(pc);
+                startQualityMonitor(pc);
               } else if (pc.connectionState === "failed" || pc.connectionState === "closed") {
                 removeGroupParticipant(remotePeerId);
               }
@@ -1266,7 +1534,7 @@
             pc.addEventListener("iceconnectionstatechange", function () {
               if (groupCalls.get(remotePeerId) !== call) return;
               if (pc.iceConnectionState === "connected" || pc.iceConnectionState === "completed") {
-                applyAdaptiveBitrate(pc);
+                startQualityMonitor(pc);
               } else if (pc.iceConnectionState === "failed" || pc.iceConnectionState === "closed") {
                 removeGroupParticipant(remotePeerId);
               }
@@ -1586,7 +1854,15 @@
               throw new Error("Camera and microphone access is not supported in this browser.");
             }
             if (!localStream) {
-              localStream = await navigator.mediaDevices.getUserMedia(MEDIA_CONSTRAINTS);
+              try {
+                localStream = await navigator.mediaDevices.getUserMedia(MEDIA_CONSTRAINTS);
+              } catch (mediaErr) {
+                if (mediaErr && (mediaErr.name === "OverconstrainedError" || mediaErr.name === "ConstraintNotSatisfiedError")) {
+                  localStream = await navigator.mediaDevices.getUserMedia(FALLBACK_MEDIA_CONSTRAINTS);
+                } else {
+                  throw mediaErr;
+                }
+              }
               localVideo.srcObject = localStream;
               localVideo.muted = true;
             }
@@ -1770,6 +2046,7 @@
               pendingCall.close();
             } catch (err) {}
           }
+          stopAllQualityMonitors();
           closeControlConnection();
           cleanupGroupState();
           if (localStream) {
@@ -1790,4 +2067,3 @@
     </script>
   </body>
 </html>
-```
