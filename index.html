@@ -4,9 +4,9 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>VIdeo Call by HK</title>
-    <meta name="description" content="Ultra-lightweight 1-to-1 WebRTC video and audio calling web application." />
+    <meta name="description" content="Ultra-lightweight 1-to-1 and Group WebRTC video and audio calling web application." />
     <meta property="og:title" content="VIdeo Call by HK" />
-    <meta property="og:description" content="Ultra-lightweight 1-to-1 WebRTC video and audio calling web application." />
+    <meta property="og:description" content="Ultra-lightweight 1-to-1 and Group WebRTC video and audio calling web application." />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
     <style>
@@ -68,7 +68,7 @@
         padding: 24px;
         display: flex;
         flex-direction: column;
-        gap: 20px;
+        gap: 18px;
         box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
         z-index: 10;
       }
@@ -100,6 +100,32 @@
         color: #fbbf24;
       }
 
+      .mode-tabs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        padding: 4px;
+        background-color: var(--bg);
+        border: 1px solid var(--card-border);
+        border-radius: 10px;
+      }
+
+      .mode-tab {
+        min-height: 36px;
+        padding: 6px 10px;
+        border-radius: 7px;
+        background-color: transparent;
+        color: var(--text-muted);
+        font-size: 0.875rem;
+        font-weight: 600;
+      }
+
+      .mode-tab.active {
+        background-color: var(--card);
+        color: var(--text);
+        border: 1px solid var(--card-border);
+      }
+
       .error-banner {
         display: flex;
         flex-direction: column;
@@ -128,7 +154,7 @@
       .id-row {
         display: flex;
         align-items: center;
-        gap: 10px;
+        gap: 8px;
       }
 
       .id-readonly {
@@ -186,7 +212,7 @@
         font-size: 0.9375rem;
         font-weight: 600;
         min-height: 44px;
-        padding: 10px 16px;
+        padding: 10px 14px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -236,6 +262,18 @@
       .btn-success:hover:not(:disabled) {
         background-color: var(--success-hover);
         color: #ffffff;
+      }
+
+      .group-actions-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      .hint-text {
+        font-size: 0.78rem;
+        line-height: 1.4;
+        color: var(--text-muted);
       }
 
       .ringing-actions {
@@ -305,12 +343,97 @@
         background-color: #020617;
       }
 
-      .call-timer {
+      .group-grid {
+        width: 100%;
+        height: 100%;
+        display: grid;
+        gap: 8px;
+        padding: 64px 12px 92px 12px;
+        grid-template-columns: 1fr;
+        align-content: stretch;
+        justify-content: stretch;
+        background-color: #020617;
+      }
+
+      .group-grid.single-remote {
+        padding: 0;
+        gap: 0;
+      }
+
+      .group-grid.multi-remote {
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        grid-auto-rows: 1fr;
+      }
+
+      .remote-tile {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+        border-radius: 12px;
+        overflow: hidden;
+        background-color: #0f172a;
+        border: 1px solid var(--card-border);
+      }
+
+      .group-grid.single-remote .remote-tile {
+        border-radius: 0;
+        border: none;
+      }
+
+      .remote-tile video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .remote-tile-label {
+        position: absolute;
+        left: 10px;
+        bottom: 10px;
+        padding: 4px 8px;
+        border-radius: 6px;
+        background-color: rgba(15, 23, 42, 0.72);
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--text);
+      }
+
+      .waiting-overlay {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        padding: 24px;
+        text-align: center;
+        color: var(--text-muted);
+        pointer-events: none;
+      }
+
+      .waiting-overlay strong {
+        color: var(--text);
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        letter-spacing: 0.08em;
+      }
+
+      .top-hud {
         position: absolute;
         top: 16px;
         left: 16px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        z-index: 35;
+      }
+
+      .call-timer {
         padding: 8px 12px;
-        background-color: rgba(15, 23, 42, 0.72);
+        background-color: rgba(15, 23, 42, 0.75);
         border: 1px solid var(--card-border);
         border-radius: 8px;
         font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -318,7 +441,22 @@
         font-weight: 600;
         font-variant-numeric: tabular-nums;
         color: var(--text);
-        z-index: 35;
+      }
+
+      .group-badge-btn {
+        min-height: 36px;
+        padding: 6px 10px;
+        background-color: rgba(30, 41, 59, 0.85);
+        border: 1px solid var(--card-border);
+        border-radius: 8px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: var(--text);
+      }
+
+      .group-badge-btn:hover {
+        background-color: var(--neutral-btn);
       }
 
       .local-pip {
@@ -374,6 +512,12 @@
       }
 
       @media (min-width: 640px) {
+        .group-grid.multi-remote {
+          grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+          padding: 72px 24px 104px 24px;
+          gap: 12px;
+        }
+
         .local-pip {
           width: 180px;
           aspect-ratio: 16 / 9;
@@ -418,27 +562,58 @@
         </div>
 
         <div id="idlePanel" class="field-group hidden">
-          <div class="field-group">
-            <span class="field-label">Your Peer ID</span>
-            <div class="id-row">
-              <div id="myIdBox" class="id-readonly">------</div>
-              <button id="copyIdBtn" type="button" class="btn-neutral">Copy ID</button>
-            </div>
+          <div class="mode-tabs" role="tablist">
+            <button id="tabDirectBtn" type="button" class="mode-tab active" role="tab" aria-selected="true">1-to-1 Call</button>
+            <button id="tabGroupBtn" type="button" class="mode-tab" role="tab" aria-selected="false">Group Call</button>
           </div>
 
-          <form id="callForm" class="field-group" style="margin-top: 8px;">
-            <label for="peerInput" class="field-label">Connect to Peer</label>
-            <input
-              id="peerInput"
-              class="peer-input"
-              type="text"
-              maxlength="6"
-              placeholder="Enter 6-char Peer ID"
-              autocomplete="off"
-              spellcheck="false"
-            />
-            <button id="callBtn" type="submit" class="btn-primary" disabled>Call</button>
-          </form>
+          <div id="directPanel" class="field-group" style="margin-top: 6px;">
+            <div class="field-group">
+              <span class="field-label">Your Peer ID</span>
+              <div class="id-row">
+                <div id="myIdBox" class="id-readonly">------</div>
+                <button id="copyIdBtn" type="button" class="btn-neutral">Copy ID</button>
+              </div>
+            </div>
+
+            <form id="callForm" class="field-group" style="margin-top: 8px;">
+              <label for="peerInput" class="field-label">Connect to Peer</label>
+              <input
+                id="peerInput"
+                class="peer-input"
+                type="text"
+                maxlength="6"
+                placeholder="Enter 6-char Peer ID"
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <button id="callBtn" type="submit" class="btn-primary" disabled>Call</button>
+            </form>
+          </div>
+
+          <div id="groupPanel" class="field-group hidden" style="margin-top: 6px;">
+            <form id="groupForm" class="field-group">
+              <label for="groupInput" class="field-label">Group ID (Create or Join)</label>
+              <div class="id-row">
+                <input
+                  id="groupInput"
+                  class="peer-input"
+                  type="text"
+                  maxlength="6"
+                  placeholder="Enter 6-char Group ID"
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+                <button id="newGroupIdBtn" type="button" class="btn-neutral">New</button>
+              </div>
+              <div class="group-actions-row">
+                <button id="copyGroupIdBtn" type="button" class="btn-neutral">Copy ID</button>
+                <button id="copyGroupLinkBtn" type="button" class="btn-neutral">Copy Link</button>
+              </div>
+              <button id="joinGroupBtn" type="submit" class="btn-primary">Start / Join Group</button>
+              <p class="hint-text">Share this Group ID or link. Friends enter the same ID to join together (best for 2–4 users).</p>
+            </form>
+          </div>
         </div>
 
         <div id="outgoingPanel" class="field-group hidden">
@@ -449,8 +624,17 @@
 
       <section id="callStage" class="call-stage hidden">
         <video id="remoteVideo" autoplay playsinline></video>
+        <div id="groupGrid" class="group-grid hidden"></div>
 
-        <div id="callTimer" class="call-timer">00:00</div>
+        <div id="waitingOverlay" class="waiting-overlay hidden">
+          <p>Waiting for others to join Group <strong id="waitingGroupCode">------</strong></p>
+          <p class="hint-text">Share the Group ID in the top bar</p>
+        </div>
+
+        <div class="top-hud">
+          <div id="callTimer" class="call-timer">00:00</div>
+          <button id="hudGroupCopyBtn" type="button" class="group-badge-btn hidden"></button>
+        </div>
 
         <div class="local-pip">
           <video id="localVideo" autoplay playsinline muted></video>
@@ -458,7 +642,7 @@
 
         <div class="controls-bar">
           <button id="micBtn" type="button" class="btn-neutral">
-            <svg id="micIcon" class="control-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg class="control-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
               <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
               <line x1="12" y1="19" x2="12" y2="22" />
@@ -467,7 +651,7 @@
           </button>
 
           <button id="camBtn" type="button" class="btn-neutral">
-            <svg id="camIcon" class="control-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg class="control-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="m22 8-6 4 6 4V8Z" />
               <rect width="14" height="12" x="2" y="6" rx="2" ry="2" />
             </svg>
@@ -518,8 +702,8 @@
           }
         };
 
-        const MAX_VIDEO_BITRATE = 300000;
         const ID_CHARSET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        const ROOM_PREFIX = "HKGRP-";
 
         const lobbyCard = document.getElementById("lobbyCard");
         const statusLine = document.getElementById("statusLine");
@@ -527,11 +711,21 @@
         const initErrorMessage = document.getElementById("initErrorMessage");
         const retryBtn = document.getElementById("retryBtn");
         const idlePanel = document.getElementById("idlePanel");
+        const tabDirectBtn = document.getElementById("tabDirectBtn");
+        const tabGroupBtn = document.getElementById("tabGroupBtn");
+        const directPanel = document.getElementById("directPanel");
+        const groupPanel = document.getElementById("groupPanel");
         const myIdBox = document.getElementById("myIdBox");
         const copyIdBtn = document.getElementById("copyIdBtn");
         const callForm = document.getElementById("callForm");
         const peerInput = document.getElementById("peerInput");
         const callBtn = document.getElementById("callBtn");
+        const groupForm = document.getElementById("groupForm");
+        const groupInput = document.getElementById("groupInput");
+        const newGroupIdBtn = document.getElementById("newGroupIdBtn");
+        const copyGroupIdBtn = document.getElementById("copyGroupIdBtn");
+        const copyGroupLinkBtn = document.getElementById("copyGroupLinkBtn");
+        const joinGroupBtn = document.getElementById("joinGroupBtn");
         const outgoingPanel = document.getElementById("outgoingPanel");
         const outgoingText = document.getElementById("outgoingText");
         const cancelCallBtn = document.getElementById("cancelCallBtn");
@@ -542,8 +736,11 @@
         const toast = document.getElementById("toast");
         const callStage = document.getElementById("callStage");
         const remoteVideo = document.getElementById("remoteVideo");
-        const localVideo = document.getElementById("localVideo");
+        const groupGrid = document.getElementById("groupGrid");
+        const waitingOverlay = document.getElementById("waitingOverlay");
+        const waitingGroupCode = document.getElementById("waitingGroupCode");
         const callTimer = document.getElementById("callTimer");
+        const hudGroupCopyBtn = document.getElementById("hudGroupCopyBtn");
         const micBtn = document.getElementById("micBtn");
         const micLabel = document.getElementById("micLabel");
         const camBtn = document.getElementById("camBtn");
@@ -551,6 +748,8 @@
         const endCallBtn = document.getElementById("endCallBtn");
 
         let appState = STATES.INITIALIZING;
+        let activeTab = "direct";
+        let callMode = "direct";
         let peer = null;
         let myId = "";
         let localStream = null;
@@ -565,12 +764,60 @@
         let isMicEnabled = true;
         let isCamEnabled = true;
 
-        function generatePeerId() {
+        let activeGroupId = "";
+        let hostPeer = null;
+        let hostControlConn = null;
+        let isGroupHost = false;
+        let hostMemberConns = new Map();
+        let knownRoomMembers = new Set();
+        let groupCalls = new Map();
+        let groupTiles = new Map();
+        let groupStreams = new Map();
+
+        function generateCode() {
           let result = "";
           for (let i = 0; i < 6; i++) {
             result += ID_CHARSET.charAt(Math.floor(Math.random() * ID_CHARSET.length));
           }
           return result;
+        }
+
+        function getQueryGroupId() {
+          try {
+            const params = new URLSearchParams(window.location.search);
+            const raw = (params.get("group") || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+            return raw.slice(0, 6);
+          } catch (err) {
+            return "";
+          }
+        }
+
+        function buildGroupShareUrl(groupId) {
+          const url = new URL(window.location.href);
+          url.search = "?group=" + encodeURIComponent(groupId);
+          return url.toString();
+        }
+
+        async function copyText(text) {
+          try {
+            await navigator.clipboard.writeText(text);
+          } catch (err) {
+            const temp = document.createElement("textarea");
+            temp.value = text;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand("copy");
+            document.body.removeChild(temp);
+          }
+        }
+
+        function flashButtonText(button, temporaryLabel, originalLabel) {
+          button.textContent = temporaryLabel;
+          setTimeout(function () {
+            if (button.textContent === temporaryLabel) {
+              button.textContent = originalLabel;
+            }
+          }, 2000);
         }
 
         function showToast(message) {
@@ -609,9 +856,27 @@
           callTimer.textContent = "00:00";
         }
 
+        function setLobbyTab(tab) {
+          activeTab = tab;
+          const isDirect = tab === "direct";
+          tabDirectBtn.classList.toggle("active", isDirect);
+          tabDirectBtn.setAttribute("aria-selected", String(isDirect));
+          tabGroupBtn.classList.toggle("active", !isDirect);
+          tabGroupBtn.setAttribute("aria-selected", String(!isDirect));
+          directPanel.classList.toggle("hidden", !isDirect);
+          groupPanel.classList.toggle("hidden", isDirect);
+        }
+
         function updateCallButtonState() {
           const val = peerInput.value.trim().toUpperCase();
           callBtn.disabled = !val || val === myId || appState !== STATES.IDLE;
+        }
+
+        function updateGroupButtonState() {
+          const val = groupInput.value.trim().toUpperCase();
+          joinGroupBtn.disabled = !val || appState !== STATES.IDLE;
+          copyGroupIdBtn.disabled = !val;
+          copyGroupLinkBtn.disabled = !val;
         }
 
         function resetMediaToggles() {
@@ -656,20 +921,22 @@
 
           if (nextState === STATES.IDLE) {
             ringingMode = null;
+            callMode = "direct";
             statusLine.textContent = "Ready to connect";
             statusLine.classList.add("ready");
             myIdBox.textContent = myId;
             idlePanel.classList.remove("hidden");
             updateCallButtonState();
+            updateGroupButtonState();
             return;
           }
 
           if (nextState === STATES.RINGING) {
             if (opts.direction === "outgoing") {
               ringingMode = "outgoing";
-              statusLine.textContent = "Calling " + opts.peerId + "...";
+              statusLine.textContent = opts.label || ("Calling " + opts.peerId + "...");
               statusLine.classList.add("calling");
-              outgoingText.textContent = "Calling " + opts.peerId + "...";
+              outgoingText.textContent = opts.label || ("Calling " + opts.peerId + "...");
               outgoingPanel.classList.remove("hidden");
             } else {
               ringingMode = "incoming";
@@ -686,13 +953,35 @@
             ringingMode = null;
             lobbyCard.classList.add("hidden");
             callStage.classList.remove("hidden");
+            if (callMode === "group") {
+              remoteVideo.classList.add("hidden");
+              groupGrid.classList.remove("hidden");
+              hudGroupCopyBtn.textContent = "Group: " + activeGroupId;
+              hudGroupCopyBtn.classList.remove("hidden");
+              waitingGroupCode.textContent = activeGroupId;
+              updateGroupLayout();
+            } else {
+              groupGrid.classList.add("hidden");
+              waitingOverlay.classList.add("hidden");
+              hudGroupCopyBtn.classList.add("hidden");
+              remoteVideo.classList.remove("hidden");
+            }
           }
+        }
+
+        function getTargetBitrate() {
+          if (callMode !== "group") {
+            return 300000;
+          }
+          const remoteCount = Math.max(1, groupCalls.size);
+          return Math.max(120000, Math.floor(450000 / remoteCount));
         }
 
         async function applyAdaptiveBitrate(pc) {
           if (!pc || typeof pc.getSenders !== "function") {
             return;
           }
+          const maxBitrate = getTargetBitrate();
           const senders = pc.getSenders();
           for (let i = 0; i < senders.length; i++) {
             const sender = senders[i];
@@ -701,7 +990,7 @@
               if (!params.encodings || params.encodings.length === 0) {
                 params.encodings = [{}];
               }
-              params.encodings[0].maxBitrate = MAX_VIDEO_BITRATE;
+              params.encodings[0].maxBitrate = maxBitrate;
               params.degradationPreference = "maintain-framerate";
               try {
                 await sender.setParameters(params);
@@ -711,7 +1000,7 @@
                   if (!fallbackParams.encodings || fallbackParams.encodings.length === 0) {
                     fallbackParams.encodings = [{}];
                   }
-                  fallbackParams.encodings[0].maxBitrate = MAX_VIDEO_BITRATE;
+                  fallbackParams.encodings[0].maxBitrate = maxBitrate;
                   await sender.setParameters(fallbackParams);
                 } catch (innerErr) {
                   console.warn("Unable to set video bitrate parameters:", innerErr);
@@ -721,13 +1010,19 @@
           }
         }
 
+        function refreshAllGroupBitrates() {
+          groupCalls.forEach(function (call) {
+            if (call && call.peerConnection) {
+              applyAdaptiveBitrate(call.peerConnection);
+            }
+          });
+        }
+
         function closeControlConnection() {
           if (controlConn) {
             try {
               controlConn.close();
-            } catch (err) {
-              console.warn("Error closing data connection:", err);
-            }
+            } catch (err) {}
             controlConn = null;
           }
         }
@@ -746,31 +1041,135 @@
             setTimeout(function () {
               try {
                 tempConn.close();
-              } catch (err) {
-                console.warn("Error closing temporary connection:", err);
-              }
+              } catch (err) {}
             }, 300);
           });
+        }
+
+        function updateGroupLayout() {
+          const count = groupTiles.size;
+          waitingOverlay.classList.toggle("hidden", count > 0 || callMode !== "group");
+          groupGrid.classList.toggle("single-remote", count === 1);
+          groupGrid.classList.toggle("multi-remote", count >= 2);
+        }
+
+        function addGroupRemoteStream(remotePeerId, stream) {
+          if (groupStreams.get(remotePeerId) === stream && groupTiles.has(remotePeerId)) {
+            return;
+          }
+          groupStreams.set(remotePeerId, stream);
+
+          let tile = groupTiles.get(remotePeerId);
+          if (!tile) {
+            tile = document.createElement("div");
+            tile.className = "remote-tile";
+
+            const video = document.createElement("video");
+            video.autoplay = true;
+            video.playsInline = true;
+            video.setAttribute("playsinline", "");
+            video.setAttribute("autoplay", "");
+
+            const label = document.createElement("span");
+            label.className = "remote-tile-label";
+            label.textContent = remotePeerId;
+
+            tile.appendChild(video);
+            tile.appendChild(label);
+            groupGrid.appendChild(tile);
+            groupTiles.set(remotePeerId, tile);
+          }
+
+          const videoEl = tile.querySelector("video");
+          if (videoEl) {
+            videoEl.srcObject = stream;
+            videoEl.play().catch(function () {});
+          }
+          updateGroupLayout();
+        }
+
+        function removeGroupParticipant(remotePeerId) {
+          const call = groupCalls.get(remotePeerId);
+          if (call) {
+            groupCalls.delete(remotePeerId);
+            try {
+              call.close();
+            } catch (err) {}
+          }
+          groupStreams.delete(remotePeerId);
+          const tile = groupTiles.get(remotePeerId);
+          if (tile && tile.parentNode) {
+            tile.parentNode.removeChild(tile);
+          }
+          groupTiles.delete(remotePeerId);
+          knownRoomMembers.delete(remotePeerId);
+          updateGroupLayout();
+          refreshAllGroupBitrates();
+        }
+
+        function broadcastHostMemberList() {
+          const members = Array.from(knownRoomMembers);
+          hostMemberConns.forEach(function (conn) {
+            if (conn && conn.open) {
+              conn.send({ type: "member-list", members: members });
+            }
+          });
+        }
+
+        function cleanupGroupState() {
+          if (hostControlConn) {
+            try {
+              if (hostControlConn.open) {
+                hostControlConn.send({ type: "leave", peerId: myId });
+              }
+              hostControlConn.close();
+            } catch (err) {}
+            hostControlConn = null;
+          }
+
+          hostMemberConns.forEach(function (conn) {
+            try {
+              conn.close();
+            } catch (err) {}
+          });
+          hostMemberConns.clear();
+
+          if (hostPeer) {
+            try {
+              hostPeer.destroy();
+            } catch (err) {}
+            hostPeer = null;
+          }
+
+          groupCalls.forEach(function (call) {
+            try {
+              call.close();
+            } catch (err) {}
+          });
+          groupCalls.clear();
+          groupStreams.clear();
+          groupTiles.clear();
+          groupGrid.innerHTML = "";
+          knownRoomMembers.clear();
+          isGroupHost = false;
+          activeGroupId = "";
         }
 
         function endActiveSession(showEndedToast) {
           if (activeCall) {
             try {
               activeCall.close();
-            } catch (err) {
-              console.warn("Error closing active call:", err);
-            }
+            } catch (err) {}
             activeCall = null;
           }
           if (pendingCall) {
             try {
               pendingCall.close();
-            } catch (err) {
-              console.warn("Error closing pending call:", err);
-            }
+            } catch (err) {}
             pendingCall = null;
           }
           closeControlConnection();
+          cleanupGroupState();
           remoteVideo.srcObject = null;
           stopTimer();
           resetMediaToggles();
@@ -782,7 +1181,7 @@
           }
         }
 
-        function attachCallLifecycle(call) {
+        function attachDirectCallLifecycle(call) {
           activeCall = call;
 
           call.on("stream", function (remoteStream) {
@@ -792,6 +1191,7 @@
               remoteVideo.play().catch(function () {});
             }
             if (appState !== STATES.IN_CALL) {
+              callMode = "direct";
               setState(STATES.IN_CALL);
               startTimer();
             }
@@ -830,6 +1230,233 @@
           }
         }
 
+        function attachGroupCallLifecycle(call) {
+          const remotePeerId = call.peer;
+          groupCalls.set(remotePeerId, call);
+          knownRoomMembers.add(remotePeerId);
+          refreshAllGroupBitrates();
+
+          call.on("stream", function (remoteStream) {
+            if (groupCalls.get(remotePeerId) !== call || callMode !== "group") return;
+            addGroupRemoteStream(remotePeerId, remoteStream);
+            applyAdaptiveBitrate(call.peerConnection);
+          });
+
+          call.on("close", function () {
+            if (groupCalls.get(remotePeerId) !== call) return;
+            removeGroupParticipant(remotePeerId);
+          });
+
+          call.on("error", function () {
+            if (groupCalls.get(remotePeerId) !== call) return;
+            removeGroupParticipant(remotePeerId);
+          });
+
+          const pc = call.peerConnection;
+          if (pc) {
+            pc.addEventListener("connectionstatechange", function () {
+              if (groupCalls.get(remotePeerId) !== call) return;
+              if (pc.connectionState === "connected") {
+                applyAdaptiveBitrate(pc);
+              } else if (pc.connectionState === "failed" || pc.connectionState === "closed") {
+                removeGroupParticipant(remotePeerId);
+              }
+            });
+
+            pc.addEventListener("iceconnectionstatechange", function () {
+              if (groupCalls.get(remotePeerId) !== call) return;
+              if (pc.iceConnectionState === "connected" || pc.iceConnectionState === "completed") {
+                applyAdaptiveBitrate(pc);
+              } else if (pc.iceConnectionState === "failed" || pc.iceConnectionState === "closed") {
+                removeGroupParticipant(remotePeerId);
+              }
+            });
+          }
+        }
+
+        function callGroupMember(remotePeerId) {
+          if (!peer || !localStream || remotePeerId === myId || groupCalls.has(remotePeerId)) {
+            return;
+          }
+          const call = peer.call(remotePeerId, localStream, {
+            metadata: { mode: "group", roomId: activeGroupId }
+          });
+          if (call) {
+            attachGroupCallLifecycle(call);
+          }
+        }
+
+        function setupHostPeerListeners(hPeer, groupId) {
+          hPeer.on("connection", function (conn) {
+            if (hostPeer !== hPeer) return;
+            conn.on("data", function (data) {
+              if (!data || typeof data !== "object") return;
+              if (data.type === "join" && data.peerId) {
+                const joiningPeerId = String(data.peerId);
+                const existingPeers = Array.from(knownRoomMembers).filter(function (id) {
+                  return id !== joiningPeerId;
+                });
+                knownRoomMembers.add(joiningPeerId);
+                hostMemberConns.set(joiningPeerId, conn);
+                conn.send({ type: "room-peers", peers: existingPeers, members: Array.from(knownRoomMembers) });
+                broadcastHostMemberList();
+              } else if (data.type === "leave" && data.peerId) {
+                const leavingPeerId = String(data.peerId);
+                hostMemberConns.delete(leavingPeerId);
+                knownRoomMembers.delete(leavingPeerId);
+                broadcastHostMemberList();
+              }
+            });
+
+            conn.on("close", function () {
+              hostMemberConns.forEach(function (storedConn, peerId) {
+                if (storedConn === conn) {
+                  hostMemberConns.delete(peerId);
+                  knownRoomMembers.delete(peerId);
+                  broadcastHostMemberList();
+                }
+              });
+            });
+          });
+
+          hPeer.on("error", function () {
+            if (hostPeer !== hPeer) return;
+          });
+        }
+
+        function attemptHostFailover(groupId) {
+          if (callMode !== "group" || activeGroupId !== groupId || appState !== STATES.IN_CALL) {
+            return;
+          }
+          const sortedMembers = Array.from(knownRoomMembers).sort();
+          if (sortedMembers.length === 0 || sortedMembers[0] !== myId) {
+            return;
+          }
+          const failoverPeer = new Peer(ROOM_PREFIX + groupId, PEER_CONFIG);
+          failoverPeer.on("open", function () {
+            if (callMode !== "group" || activeGroupId !== groupId || appState !== STATES.IN_CALL) {
+              try {
+                failoverPeer.destroy();
+              } catch (err) {}
+              return;
+            }
+            hostPeer = failoverPeer;
+            isGroupHost = true;
+            setupHostPeerListeners(failoverPeer, groupId);
+          });
+          failoverPeer.on("error", function () {
+            try {
+              failoverPeer.destroy();
+            } catch (err) {}
+          });
+        }
+
+        function connectToGroupHost(groupId) {
+          const hostId = ROOM_PREFIX + groupId;
+          const conn = peer.connect(hostId, { reliable: true });
+          hostControlConn = conn;
+          let joinedRoom = false;
+
+          const timeoutId = setTimeout(function () {
+            if (!joinedRoom && appState === STATES.RINGING && callMode === "group") {
+              showToast("Group unreachable");
+              endActiveSession(false);
+            }
+          }, 10000);
+
+          conn.on("open", function () {
+            if (hostControlConn !== conn) return;
+            conn.send({ type: "join", peerId: myId });
+          });
+
+          conn.on("data", function (data) {
+            if (hostControlConn !== conn || !data || typeof data !== "object") return;
+            if (data.type === "room-peers") {
+              clearTimeout(timeoutId);
+              joinedRoom = true;
+              knownRoomMembers = new Set(Array.isArray(data.members) ? data.members : []);
+              knownRoomMembers.add(myId);
+              callMode = "group";
+              activeGroupId = groupId;
+              setState(STATES.IN_CALL);
+              startTimer();
+              if (Array.isArray(data.peers)) {
+                data.peers.forEach(function (remotePeerId) {
+                  callGroupMember(remotePeerId);
+                });
+              }
+            } else if (data.type === "member-list" && Array.isArray(data.members)) {
+              knownRoomMembers = new Set(data.members);
+              knownRoomMembers.add(myId);
+            }
+          });
+
+          conn.on("close", function () {
+            clearTimeout(timeoutId);
+            if (hostControlConn !== conn) return;
+            hostControlConn = null;
+            if (callMode === "group" && appState === STATES.IN_CALL && activeGroupId === groupId) {
+              setTimeout(function () {
+                attemptHostFailover(groupId);
+              }, 400);
+            }
+          });
+
+          conn.on("error", function () {
+            clearTimeout(timeoutId);
+            if (hostControlConn !== conn) return;
+            if (!joinedRoom && appState === STATES.RINGING) {
+              showToast("Unable to join group");
+              endActiveSession(false);
+            }
+          });
+        }
+
+        function startOrJoinGroup(groupId) {
+          if (!peer || !localStream || appState !== STATES.IDLE) return;
+          callMode = "group";
+          activeGroupId = groupId;
+          setState(STATES.RINGING, {
+            direction: "outgoing",
+            peerId: groupId,
+            label: "Joining Group " + groupId + "..."
+          });
+
+          const candidateHost = new Peer(ROOM_PREFIX + groupId, PEER_CONFIG);
+          hostPeer = candidateHost;
+
+          candidateHost.on("open", function () {
+            if (hostPeer !== candidateHost || appState !== STATES.RINGING) {
+              try {
+                candidateHost.destroy();
+              } catch (err) {}
+              return;
+            }
+            isGroupHost = true;
+            knownRoomMembers = new Set([myId]);
+            setupHostPeerListeners(candidateHost, groupId);
+            setState(STATES.IN_CALL);
+            startTimer();
+          });
+
+          candidateHost.on("error", function (err) {
+            if (hostPeer !== candidateHost) return;
+            hostPeer = null;
+            try {
+              candidateHost.destroy();
+            } catch (destroyErr) {}
+
+            if (err && err.type === "unavailable-id") {
+              isGroupHost = false;
+              connectToGroupHost(groupId);
+              return;
+            }
+
+            showToast(err && err.message ? err.message : "Could not start group");
+            endActiveSession(false);
+          });
+        }
+
         function attachControlHandlers(conn) {
           conn.on("data", function (data) {
             if (!data || typeof data !== "object") return;
@@ -850,13 +1477,11 @@
           if (peer) {
             try {
               peer.destroy();
-            } catch (err) {
-              console.warn("Error destroying previous peer:", err);
-            }
+            } catch (err) {}
             peer = null;
           }
 
-          const candidateId = generatePeerId();
+          const candidateId = generateCode();
           const instance = new Peer(candidateId, PEER_CONFIG);
           peer = instance;
 
@@ -876,6 +1501,34 @@
 
           instance.on("call", function (incomingCall) {
             if (peer !== instance) return;
+            const meta = incomingCall.metadata || {};
+
+            if (meta.mode === "group") {
+              if (
+                appState === STATES.IN_CALL &&
+                callMode === "group" &&
+                meta.roomId === activeGroupId &&
+                localStream
+              ) {
+                const existing = groupCalls.get(incomingCall.peer);
+                if (existing) {
+                  if (myId < incomingCall.peer) {
+                    incomingCall.close();
+                    return;
+                  }
+                  try {
+                    existing.close();
+                  } catch (err) {}
+                  groupCalls.delete(incomingCall.peer);
+                }
+                incomingCall.answer(localStream);
+                attachGroupCallLifecycle(incomingCall);
+                return;
+              }
+              incomingCall.close();
+              return;
+            }
+
             if (appState !== STATES.IDLE) {
               sendControlMessage(incomingCall.peer, { type: "busy" });
               incomingCall.close();
@@ -901,9 +1554,7 @@
             if (!instance.destroyed) {
               try {
                 instance.reconnect();
-              } catch (err) {
-                console.warn("Peer reconnect failed:", err);
-              }
+              } catch (err) {}
             }
           });
 
@@ -914,6 +1565,9 @@
               return;
             }
             if (appState === STATES.RINGING || appState === STATES.IN_CALL) {
+              if (callMode === "group" && err && err.type === "peer-unavailable") {
+                return;
+              }
               endActiveSession(true);
             } else if (appState === STATES.INITIALIZING) {
               setState(STATES.INITIALIZING, {
@@ -943,22 +1597,29 @@
           }
         }
 
+        const initialGroupFromUrl = getQueryGroupId();
+        if (initialGroupFromUrl) {
+          groupInput.value = initialGroupFromUrl;
+          setLobbyTab("group");
+        } else {
+          groupInput.value = generateCode();
+        }
+
+        tabDirectBtn.addEventListener("click", function () {
+          setLobbyTab("direct");
+        });
+
+        tabGroupBtn.addEventListener("click", function () {
+          setLobbyTab("group");
+        });
+
         retryBtn.addEventListener("click", function () {
           initializeApp();
         });
 
         copyIdBtn.addEventListener("click", async function () {
           if (!myId) return;
-          try {
-            await navigator.clipboard.writeText(myId);
-          } catch (err) {
-            const temp = document.createElement("textarea");
-            temp.value = myId;
-            document.body.appendChild(temp);
-            temp.select();
-            document.execCommand("copy");
-            document.body.removeChild(temp);
-          }
+          await copyText(myId);
           copyIdBtn.textContent = "Copied!";
           if (copyTimeout) {
             clearTimeout(copyTimeout);
@@ -968,13 +1629,51 @@
           }, 2000);
         });
 
+        newGroupIdBtn.addEventListener("click", function () {
+          groupInput.value = generateCode();
+          updateGroupButtonState();
+        });
+
+        copyGroupIdBtn.addEventListener("click", async function () {
+          const code = groupInput.value.trim().toUpperCase();
+          if (!code) return;
+          await copyText(code);
+          flashButtonText(copyGroupIdBtn, "Copied!", "Copy ID");
+        });
+
+        copyGroupLinkBtn.addEventListener("click", async function () {
+          const code = groupInput.value.trim().toUpperCase();
+          if (!code) return;
+          await copyText(buildGroupShareUrl(code));
+          flashButtonText(copyGroupLinkBtn, "Link Copied!", "Copy Link");
+        });
+
+        hudGroupCopyBtn.addEventListener("click", async function () {
+          if (!activeGroupId) return;
+          await copyText(activeGroupId);
+          showToast("Group ID copied: " + activeGroupId);
+        });
+
         peerInput.addEventListener("input", function () {
           const cursor = peerInput.selectionStart;
           peerInput.value = peerInput.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
           if (cursor !== null) {
-            peerInput.setSelectionRange(cursor, cursor);
+            try {
+              peerInput.setSelectionRange(cursor, cursor);
+            } catch (err) {}
           }
           updateCallButtonState();
+        });
+
+        groupInput.addEventListener("input", function () {
+          const cursor = groupInput.selectionStart;
+          groupInput.value = groupInput.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+          if (cursor !== null) {
+            try {
+              groupInput.setSelectionRange(cursor, cursor);
+            } catch (err) {}
+          }
+          updateGroupButtonState();
         });
 
         callForm.addEventListener("submit", function (event) {
@@ -984,22 +1683,34 @@
             return;
           }
 
+          callMode = "direct";
           controlConn = peer.connect(targetId, { reliable: true });
           attachControlHandlers(controlConn);
 
-          const outgoingCall = peer.call(targetId, localStream);
+          const outgoingCall = peer.call(targetId, localStream, {
+            metadata: { mode: "direct" }
+          });
           if (!outgoingCall) {
             endActiveSession(false);
             return;
           }
 
           setState(STATES.RINGING, { direction: "outgoing", peerId: targetId });
-          attachCallLifecycle(outgoingCall);
+          attachDirectCallLifecycle(outgoingCall);
+        });
+
+        groupForm.addEventListener("submit", function (event) {
+          event.preventDefault();
+          const groupId = groupInput.value.trim().toUpperCase();
+          if (!groupId || appState !== STATES.IDLE || !peer || !localStream) {
+            return;
+          }
+          startOrJoinGroup(groupId);
         });
 
         cancelCallBtn.addEventListener("click", function () {
           if (appState !== STATES.RINGING || ringingMode !== "outgoing") return;
-          if (activeCall) {
+          if (callMode === "direct" && activeCall) {
             sendControlMessage(activeCall.peer, { type: "cancelled" });
           }
           endActiveSession(false);
@@ -1009,8 +1720,9 @@
           if (appState !== STATES.RINGING || ringingMode !== "incoming" || !pendingCall || !localStream) return;
           const callToAnswer = pendingCall;
           pendingCall = null;
+          callMode = "direct";
           callToAnswer.answer(localStream);
-          attachCallLifecycle(callToAnswer);
+          attachDirectCallLifecycle(callToAnswer);
         });
 
         rejectBtn.addEventListener("click", function () {
@@ -1059,6 +1771,7 @@
             } catch (err) {}
           }
           closeControlConnection();
+          cleanupGroupState();
           if (localStream) {
             localStream.getTracks().forEach(function (track) {
               track.stop();
