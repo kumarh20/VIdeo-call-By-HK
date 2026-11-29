@@ -1,0 +1,1080 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>VIdeo Call by HK</title>
+    <meta name="description" content="Ultra-lightweight 1-to-1 WebRTC video and audio calling web application." />
+    <meta property="og:title" content="VIdeo Call by HK" />
+    <meta property="og:description" content="Ultra-lightweight 1-to-1 WebRTC video and audio calling web application." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <style>
+      :root {
+        --bg: #0f172a;
+        --card: #1e293b;
+        --card-border: rgba(248, 250, 252, 0.12);
+        --text: #f8fafc;
+        --text-muted: #94a3b8;
+        --accent: #3b82f6;
+        --accent-hover: #2563eb;
+        --danger: #ef4444;
+        --danger-hover: #dc2626;
+        --success: #22c55e;
+        --success-hover: #16a34a;
+        --neutral-btn: #334155;
+        --neutral-btn-hover: #475569;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100dvh;
+        background-color: var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        overflow: hidden;
+      }
+
+      .app {
+        position: relative;
+        width: 100%;
+        height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        background-color: var(--bg);
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      .card {
+        width: 100%;
+        max-width: 420px;
+        background-color: var(--card);
+        border: 1px solid var(--card-border);
+        border-radius: 16px;
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+        z-index: 10;
+      }
+
+      .header-block {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .app-title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        color: var(--text);
+      }
+
+      .status-line {
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--text-muted);
+      }
+
+      .status-line.ready {
+        color: #38bdf8;
+      }
+
+      .status-line.calling {
+        color: #fbbf24;
+      }
+
+      .error-banner {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding: 14px;
+        background-color: rgba(239, 68, 68, 0.14);
+        border: 1px solid rgba(239, 68, 68, 0.45);
+        border-radius: 12px;
+        color: #fecaca;
+        font-size: 0.875rem;
+        line-height: 1.45;
+      }
+
+      .field-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .field-label {
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: var(--text-muted);
+      }
+
+      .id-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .id-readonly {
+        flex: 1;
+        min-width: 0;
+        height: 44px;
+        padding: 0 14px;
+        background-color: var(--bg);
+        border: 1px solid var(--card-border);
+        border-radius: 10px;
+        color: var(--text);
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 1.125rem;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        display: flex;
+        align-items: center;
+        user-select: all;
+      }
+
+      .peer-input {
+        width: 100%;
+        height: 46px;
+        padding: 0 14px;
+        background-color: var(--bg);
+        border: 1px solid var(--card-border);
+        border-radius: 10px;
+        color: var(--text);
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 1rem;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        outline: none;
+        transition: border-color 0.15s ease;
+      }
+
+      .peer-input:focus {
+        border-color: var(--accent);
+      }
+
+      .peer-input::placeholder {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        letter-spacing: normal;
+        font-weight: 400;
+        text-transform: none;
+        color: #64748b;
+      }
+
+      button {
+        cursor: pointer;
+        border: none;
+        border-radius: 10px;
+        font-family: inherit;
+        font-size: 0.9375rem;
+        font-weight: 600;
+        min-height: 44px;
+        padding: 10px 16px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        white-space: nowrap;
+        transition: background-color 0.15s ease, opacity 0.15s ease;
+      }
+
+      button:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+
+      .btn-primary {
+        background-color: var(--accent);
+        color: #ffffff;
+        width: 100%;
+      }
+
+      .btn-primary:hover:not(:disabled) {
+        background-color: var(--accent-hover);
+      }
+
+      .btn-neutral {
+        background-color: var(--neutral-btn);
+        color: var(--text);
+      }
+
+      .btn-neutral:hover:not(:disabled) {
+        background-color: var(--neutral-btn-hover);
+      }
+
+      .btn-danger {
+        background-color: var(--danger);
+        color: #ffffff;
+      }
+
+      .btn-danger:hover:not(:disabled) {
+        background-color: var(--danger-hover);
+      }
+
+      .btn-success {
+        background-color: var(--success);
+        color: #052e16;
+      }
+
+      .btn-success:hover:not(:disabled) {
+        background-color: var(--success-hover);
+        color: #ffffff;
+      }
+
+      .ringing-actions {
+        display: flex;
+        gap: 10px;
+        width: 100%;
+      }
+
+      .ringing-actions button {
+        flex: 1;
+      }
+
+      .incoming-banner {
+        position: fixed;
+        top: 16px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: calc(100% - 32px);
+        max-width: 420px;
+        background-color: var(--card);
+        border: 1px solid rgba(59, 130, 246, 0.45);
+        border-radius: 14px;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55);
+        z-index: 40;
+      }
+
+      .incoming-text {
+        font-size: 0.9375rem;
+        font-weight: 600;
+        color: var(--text);
+      }
+
+      .toast {
+        position: fixed;
+        top: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 10px 18px;
+        background-color: var(--card);
+        border: 1px solid var(--card-border);
+        border-radius: 10px;
+        color: var(--text);
+        font-size: 0.875rem;
+        font-weight: 600;
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+        z-index: 50;
+      }
+
+      .call-stage {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100dvh;
+        background-color: #020617;
+        z-index: 30;
+      }
+
+      #remoteVideo {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        background-color: #020617;
+      }
+
+      .call-timer {
+        position: absolute;
+        top: 16px;
+        left: 16px;
+        padding: 8px 12px;
+        background-color: rgba(15, 23, 42, 0.72);
+        border: 1px solid var(--card-border);
+        border-radius: 8px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 0.875rem;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        color: var(--text);
+        z-index: 35;
+      }
+
+      .local-pip {
+        position: absolute;
+        right: 16px;
+        bottom: 92px;
+        width: 120px;
+        aspect-ratio: 3 / 4;
+        border-radius: 12px;
+        overflow: hidden;
+        background-color: var(--card);
+        border: 1px solid rgba(248, 250, 252, 0.22);
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+        z-index: 35;
+      }
+
+      #localVideo {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transform: scaleX(-1);
+        display: block;
+      }
+
+      .controls-bar {
+        position: absolute;
+        left: 50%;
+        bottom: 20px;
+        transform: translateX(-50%);
+        width: calc(100% - 24px);
+        max-width: 440px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px;
+        background-color: rgba(30, 41, 59, 0.88);
+        backdrop-filter: blur(10px);
+        border: 1px solid var(--card-border);
+        border-radius: 14px;
+        z-index: 36;
+      }
+
+      .controls-bar button {
+        flex: 1;
+        padding: 10px 8px;
+        font-size: 0.8125rem;
+      }
+
+      .control-icon {
+        width: 18px;
+        height: 18px;
+        flex-shrink: 0;
+      }
+
+      @media (min-width: 640px) {
+        .local-pip {
+          width: 180px;
+          aspect-ratio: 16 / 9;
+          right: 24px;
+          bottom: 100px;
+        }
+
+        .controls-bar {
+          bottom: 24px;
+          gap: 10px;
+          padding: 10px 12px;
+        }
+
+        .controls-bar button {
+          font-size: 0.875rem;
+          padding: 10px 14px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app">
+      <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+      <div id="incomingBanner" class="incoming-banner hidden" role="alert">
+        <div id="incomingText" class="incoming-text">Incoming call</div>
+        <div class="ringing-actions">
+          <button id="acceptBtn" type="button" class="btn-success">Accept</button>
+          <button id="rejectBtn" type="button" class="btn-danger">Reject</button>
+        </div>
+      </div>
+
+      <section id="lobbyCard" class="card">
+        <div class="header-block">
+          <h1 class="app-title">VIdeo Call by HK</h1>
+          <p id="statusLine" class="status-line">Initializing camera &amp; network...</p>
+        </div>
+
+        <div id="initErrorBanner" class="error-banner hidden" role="alert">
+          <span id="initErrorMessage"></span>
+          <button id="retryBtn" type="button" class="btn-danger">Retry</button>
+        </div>
+
+        <div id="idlePanel" class="field-group hidden">
+          <div class="field-group">
+            <span class="field-label">Your Peer ID</span>
+            <div class="id-row">
+              <div id="myIdBox" class="id-readonly">------</div>
+              <button id="copyIdBtn" type="button" class="btn-neutral">Copy ID</button>
+            </div>
+          </div>
+
+          <form id="callForm" class="field-group" style="margin-top: 8px;">
+            <label for="peerInput" class="field-label">Connect to Peer</label>
+            <input
+              id="peerInput"
+              class="peer-input"
+              type="text"
+              maxlength="6"
+              placeholder="Enter 6-char Peer ID"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button id="callBtn" type="submit" class="btn-primary" disabled>Call</button>
+          </form>
+        </div>
+
+        <div id="outgoingPanel" class="field-group hidden">
+          <p id="outgoingText" class="status-line calling">Calling...</p>
+          <button id="cancelCallBtn" type="button" class="btn-danger">Cancel</button>
+        </div>
+      </section>
+
+      <section id="callStage" class="call-stage hidden">
+        <video id="remoteVideo" autoplay playsinline></video>
+
+        <div id="callTimer" class="call-timer">00:00</div>
+
+        <div class="local-pip">
+          <video id="localVideo" autoplay playsinline muted></video>
+        </div>
+
+        <div class="controls-bar">
+          <button id="micBtn" type="button" class="btn-neutral">
+            <svg id="micIcon" class="control-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+              <line x1="12" y1="19" x2="12" y2="22" />
+            </svg>
+            <span id="micLabel">Mic On</span>
+          </button>
+
+          <button id="camBtn" type="button" class="btn-neutral">
+            <svg id="camIcon" class="control-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m22 8-6 4 6 4V8Z" />
+              <rect width="14" height="12" x="2" y="6" rx="2" ry="2" />
+            </svg>
+            <span id="camLabel">Cam On</span>
+          </button>
+
+          <button id="endCallBtn" type="button" class="btn-danger">
+            <svg class="control-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-3.33-2.67m-2.67-3.34a19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91" />
+              <line x1="22" y1="2" x2="2" y2="22" />
+            </svg>
+            <span>End Call</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+    <script>
+      (function () {
+        const STATES = {
+          INITIALIZING: "INITIALIZING",
+          IDLE: "IDLE",
+          RINGING: "RINGING",
+          IN_CALL: "IN_CALL"
+        };
+
+        const PEER_CONFIG = {
+          config: {
+            iceServers: [
+              { urls: "stun:stun.l.google.com:19302" },
+              { urls: "stun:stun1.l.google.com:19302" }
+            ]
+          }
+        };
+
+        const MEDIA_CONSTRAINTS = {
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true
+          },
+          video: {
+            facingMode: "user",
+            width: { ideal: 640, max: 1280 },
+            height: { ideal: 360, max: 720 },
+            frameRate: { ideal: 15, max: 24 }
+          }
+        };
+
+        const MAX_VIDEO_BITRATE = 300000;
+        const ID_CHARSET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+        const lobbyCard = document.getElementById("lobbyCard");
+        const statusLine = document.getElementById("statusLine");
+        const initErrorBanner = document.getElementById("initErrorBanner");
+        const initErrorMessage = document.getElementById("initErrorMessage");
+        const retryBtn = document.getElementById("retryBtn");
+        const idlePanel = document.getElementById("idlePanel");
+        const myIdBox = document.getElementById("myIdBox");
+        const copyIdBtn = document.getElementById("copyIdBtn");
+        const callForm = document.getElementById("callForm");
+        const peerInput = document.getElementById("peerInput");
+        const callBtn = document.getElementById("callBtn");
+        const outgoingPanel = document.getElementById("outgoingPanel");
+        const outgoingText = document.getElementById("outgoingText");
+        const cancelCallBtn = document.getElementById("cancelCallBtn");
+        const incomingBanner = document.getElementById("incomingBanner");
+        const incomingText = document.getElementById("incomingText");
+        const acceptBtn = document.getElementById("acceptBtn");
+        const rejectBtn = document.getElementById("rejectBtn");
+        const toast = document.getElementById("toast");
+        const callStage = document.getElementById("callStage");
+        const remoteVideo = document.getElementById("remoteVideo");
+        const localVideo = document.getElementById("localVideo");
+        const callTimer = document.getElementById("callTimer");
+        const micBtn = document.getElementById("micBtn");
+        const micLabel = document.getElementById("micLabel");
+        const camBtn = document.getElementById("camBtn");
+        const camLabel = document.getElementById("camLabel");
+        const endCallBtn = document.getElementById("endCallBtn");
+
+        let appState = STATES.INITIALIZING;
+        let peer = null;
+        let myId = "";
+        let localStream = null;
+        let activeCall = null;
+        let pendingCall = null;
+        let controlConn = null;
+        let ringingMode = null;
+        let timerInterval = null;
+        let callSeconds = 0;
+        let toastTimeout = null;
+        let copyTimeout = null;
+        let isMicEnabled = true;
+        let isCamEnabled = true;
+
+        function generatePeerId() {
+          let result = "";
+          for (let i = 0; i < 6; i++) {
+            result += ID_CHARSET.charAt(Math.floor(Math.random() * ID_CHARSET.length));
+          }
+          return result;
+        }
+
+        function showToast(message) {
+          if (toastTimeout) {
+            clearTimeout(toastTimeout);
+          }
+          toast.textContent = message;
+          toast.classList.remove("hidden");
+          toastTimeout = setTimeout(function () {
+            toast.classList.add("hidden");
+          }, 3000);
+        }
+
+        function formatDuration(totalSeconds) {
+          const mins = String(Math.floor(totalSeconds / 60)).padStart(2, "0");
+          const secs = String(totalSeconds % 60).padStart(2, "0");
+          return mins + ":" + secs;
+        }
+
+        function startTimer() {
+          stopTimer();
+          callSeconds = 0;
+          callTimer.textContent = "00:00";
+          timerInterval = setInterval(function () {
+            callSeconds += 1;
+            callTimer.textContent = formatDuration(callSeconds);
+          }, 1000);
+        }
+
+        function stopTimer() {
+          if (timerInterval) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+          }
+          callSeconds = 0;
+          callTimer.textContent = "00:00";
+        }
+
+        function updateCallButtonState() {
+          const val = peerInput.value.trim().toUpperCase();
+          callBtn.disabled = !val || val === myId || appState !== STATES.IDLE;
+        }
+
+        function resetMediaToggles() {
+          isMicEnabled = true;
+          isCamEnabled = true;
+          if (localStream) {
+            localStream.getAudioTracks().forEach(function (track) {
+              track.enabled = true;
+            });
+            localStream.getVideoTracks().forEach(function (track) {
+              track.enabled = true;
+            });
+          }
+          micLabel.textContent = "Mic On";
+          micBtn.classList.remove("btn-danger");
+          micBtn.classList.add("btn-neutral");
+          camLabel.textContent = "Cam On";
+          camBtn.classList.remove("btn-danger");
+          camBtn.classList.add("btn-neutral");
+        }
+
+        function setState(nextState, options) {
+          appState = nextState;
+          const opts = options || {};
+
+          initErrorBanner.classList.add("hidden");
+          idlePanel.classList.add("hidden");
+          outgoingPanel.classList.add("hidden");
+          incomingBanner.classList.add("hidden");
+          callStage.classList.add("hidden");
+          lobbyCard.classList.remove("hidden");
+          statusLine.classList.remove("ready", "calling");
+
+          if (nextState === STATES.INITIALIZING) {
+            statusLine.textContent = "Initializing camera & network...";
+            if (opts.error) {
+              initErrorMessage.textContent = opts.error;
+              initErrorBanner.classList.remove("hidden");
+            }
+            return;
+          }
+
+          if (nextState === STATES.IDLE) {
+            ringingMode = null;
+            statusLine.textContent = "Ready to connect";
+            statusLine.classList.add("ready");
+            myIdBox.textContent = myId;
+            idlePanel.classList.remove("hidden");
+            updateCallButtonState();
+            return;
+          }
+
+          if (nextState === STATES.RINGING) {
+            if (opts.direction === "outgoing") {
+              ringingMode = "outgoing";
+              statusLine.textContent = "Calling " + opts.peerId + "...";
+              statusLine.classList.add("calling");
+              outgoingText.textContent = "Calling " + opts.peerId + "...";
+              outgoingPanel.classList.remove("hidden");
+            } else {
+              ringingMode = "incoming";
+              statusLine.textContent = "Ready to connect";
+              statusLine.classList.add("ready");
+              idlePanel.classList.remove("hidden");
+              incomingText.textContent = "Incoming call from " + opts.peerId;
+              incomingBanner.classList.remove("hidden");
+            }
+            return;
+          }
+
+          if (nextState === STATES.IN_CALL) {
+            ringingMode = null;
+            lobbyCard.classList.add("hidden");
+            callStage.classList.remove("hidden");
+          }
+        }
+
+        async function applyAdaptiveBitrate(pc) {
+          if (!pc || typeof pc.getSenders !== "function") {
+            return;
+          }
+          const senders = pc.getSenders();
+          for (let i = 0; i < senders.length; i++) {
+            const sender = senders[i];
+            if (sender.track && sender.track.kind === "video") {
+              const params = sender.getParameters();
+              if (!params.encodings || params.encodings.length === 0) {
+                params.encodings = [{}];
+              }
+              params.encodings[0].maxBitrate = MAX_VIDEO_BITRATE;
+              params.degradationPreference = "maintain-framerate";
+              try {
+                await sender.setParameters(params);
+              } catch (err) {
+                try {
+                  const fallbackParams = sender.getParameters();
+                  if (!fallbackParams.encodings || fallbackParams.encodings.length === 0) {
+                    fallbackParams.encodings = [{}];
+                  }
+                  fallbackParams.encodings[0].maxBitrate = MAX_VIDEO_BITRATE;
+                  await sender.setParameters(fallbackParams);
+                } catch (innerErr) {
+                  console.warn("Unable to set video bitrate parameters:", innerErr);
+                }
+              }
+            }
+          }
+        }
+
+        function closeControlConnection() {
+          if (controlConn) {
+            try {
+              controlConn.close();
+            } catch (err) {
+              console.warn("Error closing data connection:", err);
+            }
+            controlConn = null;
+          }
+        }
+
+        function sendControlMessage(targetPeerId, payload) {
+          if (controlConn && controlConn.open && controlConn.peer === targetPeerId) {
+            controlConn.send(payload);
+            return;
+          }
+          if (!peer || peer.destroyed || peer.disconnected) {
+            return;
+          }
+          const tempConn = peer.connect(targetPeerId, { reliable: true });
+          tempConn.on("open", function () {
+            tempConn.send(payload);
+            setTimeout(function () {
+              try {
+                tempConn.close();
+              } catch (err) {
+                console.warn("Error closing temporary connection:", err);
+              }
+            }, 300);
+          });
+        }
+
+        function endActiveSession(showEndedToast) {
+          if (activeCall) {
+            try {
+              activeCall.close();
+            } catch (err) {
+              console.warn("Error closing active call:", err);
+            }
+            activeCall = null;
+          }
+          if (pendingCall) {
+            try {
+              pendingCall.close();
+            } catch (err) {
+              console.warn("Error closing pending call:", err);
+            }
+            pendingCall = null;
+          }
+          closeControlConnection();
+          remoteVideo.srcObject = null;
+          stopTimer();
+          resetMediaToggles();
+          if (localStream && peer && !peer.destroyed) {
+            setState(STATES.IDLE);
+          }
+          if (showEndedToast) {
+            showToast("Call ended");
+          }
+        }
+
+        function attachCallLifecycle(call) {
+          activeCall = call;
+
+          call.on("stream", function (remoteStream) {
+            if (activeCall !== call) return;
+            if (remoteVideo.srcObject !== remoteStream) {
+              remoteVideo.srcObject = remoteStream;
+              remoteVideo.play().catch(function () {});
+            }
+            if (appState !== STATES.IN_CALL) {
+              setState(STATES.IN_CALL);
+              startTimer();
+            }
+            applyAdaptiveBitrate(call.peerConnection);
+          });
+
+          call.on("close", function () {
+            if (activeCall !== call) return;
+            endActiveSession(true);
+          });
+
+          call.on("error", function () {
+            if (activeCall !== call) return;
+            endActiveSession(true);
+          });
+
+          const pc = call.peerConnection;
+          if (pc) {
+            pc.addEventListener("connectionstatechange", function () {
+              if (activeCall !== call) return;
+              if (pc.connectionState === "connected") {
+                applyAdaptiveBitrate(pc);
+              } else if (pc.connectionState === "failed" || pc.connectionState === "closed") {
+                endActiveSession(true);
+              }
+            });
+
+            pc.addEventListener("iceconnectionstatechange", function () {
+              if (activeCall !== call) return;
+              if (pc.iceConnectionState === "connected" || pc.iceConnectionState === "completed") {
+                applyAdaptiveBitrate(pc);
+              } else if (pc.iceConnectionState === "failed" || pc.iceConnectionState === "closed") {
+                endActiveSession(true);
+              }
+            });
+          }
+        }
+
+        function attachControlHandlers(conn) {
+          conn.on("data", function (data) {
+            if (!data || typeof data !== "object") return;
+
+            if (data.type === "rejected" || data.type === "busy") {
+              if (appState === STATES.RINGING && ringingMode === "outgoing" && activeCall && activeCall.peer === conn.peer) {
+                endActiveSession(true);
+              }
+            } else if (data.type === "cancelled") {
+              if (appState === STATES.RINGING && ringingMode === "incoming" && pendingCall && pendingCall.peer === conn.peer) {
+                endActiveSession(false);
+              }
+            }
+          });
+        }
+
+        function createPeerInstance() {
+          if (peer) {
+            try {
+              peer.destroy();
+            } catch (err) {
+              console.warn("Error destroying previous peer:", err);
+            }
+            peer = null;
+          }
+
+          const candidateId = generatePeerId();
+          const instance = new Peer(candidateId, PEER_CONFIG);
+          peer = instance;
+
+          instance.on("open", function (id) {
+            if (peer !== instance) return;
+            myId = id;
+            if (localStream) {
+              setState(STATES.IDLE);
+            }
+          });
+
+          instance.on("connection", function (conn) {
+            if (peer !== instance) return;
+            controlConn = conn;
+            attachControlHandlers(conn);
+          });
+
+          instance.on("call", function (incomingCall) {
+            if (peer !== instance) return;
+            if (appState !== STATES.IDLE) {
+              sendControlMessage(incomingCall.peer, { type: "busy" });
+              incomingCall.close();
+              return;
+            }
+            pendingCall = incomingCall;
+            setState(STATES.RINGING, { direction: "incoming", peerId: incomingCall.peer });
+
+            incomingCall.on("close", function () {
+              if (pendingCall === incomingCall && appState === STATES.RINGING && ringingMode === "incoming") {
+                pendingCall = null;
+                closeControlConnection();
+                setState(STATES.IDLE);
+              }
+            });
+          });
+
+          instance.on("disconnected", function () {
+            if (peer !== instance) return;
+            if (appState === STATES.IN_CALL || appState === STATES.RINGING) {
+              endActiveSession(true);
+            }
+            if (!instance.destroyed) {
+              try {
+                instance.reconnect();
+              } catch (err) {
+                console.warn("Peer reconnect failed:", err);
+              }
+            }
+          });
+
+          instance.on("error", function (err) {
+            if (peer !== instance) return;
+            if (err && err.type === "unavailable-id") {
+              createPeerInstance();
+              return;
+            }
+            if (appState === STATES.RINGING || appState === STATES.IN_CALL) {
+              endActiveSession(true);
+            } else if (appState === STATES.INITIALIZING) {
+              setState(STATES.INITIALIZING, {
+                error: err && err.message ? err.message : "Unable to connect to signaling server."
+              });
+            } else {
+              showToast(err && err.message ? err.message : "Network error");
+            }
+          });
+        }
+
+        async function initializeApp() {
+          setState(STATES.INITIALIZING);
+          try {
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+              throw new Error("Camera and microphone access is not supported in this browser.");
+            }
+            if (!localStream) {
+              localStream = await navigator.mediaDevices.getUserMedia(MEDIA_CONSTRAINTS);
+              localVideo.srcObject = localStream;
+              localVideo.muted = true;
+            }
+            createPeerInstance();
+          } catch (err) {
+            const msg = err && err.message ? (err.name ? err.name + ": " + err.message : err.message) : String(err);
+            setState(STATES.INITIALIZING, { error: msg });
+          }
+        }
+
+        retryBtn.addEventListener("click", function () {
+          initializeApp();
+        });
+
+        copyIdBtn.addEventListener("click", async function () {
+          if (!myId) return;
+          try {
+            await navigator.clipboard.writeText(myId);
+          } catch (err) {
+            const temp = document.createElement("textarea");
+            temp.value = myId;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand("copy");
+            document.body.removeChild(temp);
+          }
+          copyIdBtn.textContent = "Copied!";
+          if (copyTimeout) {
+            clearTimeout(copyTimeout);
+          }
+          copyTimeout = setTimeout(function () {
+            copyIdBtn.textContent = "Copy ID";
+          }, 2000);
+        });
+
+        peerInput.addEventListener("input", function () {
+          const cursor = peerInput.selectionStart;
+          peerInput.value = peerInput.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+          if (cursor !== null) {
+            peerInput.setSelectionRange(cursor, cursor);
+          }
+          updateCallButtonState();
+        });
+
+        callForm.addEventListener("submit", function (event) {
+          event.preventDefault();
+          const targetId = peerInput.value.trim().toUpperCase();
+          if (!targetId || targetId === myId || appState !== STATES.IDLE || !peer || !localStream) {
+            return;
+          }
+
+          controlConn = peer.connect(targetId, { reliable: true });
+          attachControlHandlers(controlConn);
+
+          const outgoingCall = peer.call(targetId, localStream);
+          if (!outgoingCall) {
+            endActiveSession(false);
+            return;
+          }
+
+          setState(STATES.RINGING, { direction: "outgoing", peerId: targetId });
+          attachCallLifecycle(outgoingCall);
+        });
+
+        cancelCallBtn.addEventListener("click", function () {
+          if (appState !== STATES.RINGING || ringingMode !== "outgoing") return;
+          if (activeCall) {
+            sendControlMessage(activeCall.peer, { type: "cancelled" });
+          }
+          endActiveSession(false);
+        });
+
+        acceptBtn.addEventListener("click", function () {
+          if (appState !== STATES.RINGING || ringingMode !== "incoming" || !pendingCall || !localStream) return;
+          const callToAnswer = pendingCall;
+          pendingCall = null;
+          callToAnswer.answer(localStream);
+          attachCallLifecycle(callToAnswer);
+        });
+
+        rejectBtn.addEventListener("click", function () {
+          if (appState !== STATES.RINGING || ringingMode !== "incoming" || !pendingCall) return;
+          const callerId = pendingCall.peer;
+          sendControlMessage(callerId, { type: "rejected" });
+          endActiveSession(false);
+        });
+
+        micBtn.addEventListener("click", function () {
+          if (!localStream) return;
+          isMicEnabled = !isMicEnabled;
+          localStream.getAudioTracks().forEach(function (track) {
+            track.enabled = isMicEnabled;
+          });
+          micLabel.textContent = isMicEnabled ? "Mic On" : "Mic Off";
+          micBtn.classList.toggle("btn-danger", !isMicEnabled);
+          micBtn.classList.toggle("btn-neutral", isMicEnabled);
+        });
+
+        camBtn.addEventListener("click", function () {
+          if (!localStream) return;
+          isCamEnabled = !isCamEnabled;
+          localStream.getVideoTracks().forEach(function (track) {
+            track.enabled = isCamEnabled;
+          });
+          camLabel.textContent = isCamEnabled ? "Cam On" : "Cam Off";
+          camBtn.classList.toggle("btn-danger", !isCamEnabled);
+          camBtn.classList.toggle("btn-neutral", isCamEnabled);
+        });
+
+        endCallBtn.addEventListener("click", function () {
+          endActiveSession(true);
+        });
+
+        window.addEventListener("beforeunload", function () {
+          stopTimer();
+          if (activeCall) {
+            try {
+              activeCall.close();
+            } catch (err) {}
+          }
+          if (pendingCall) {
+            try {
+              pendingCall.close();
+            } catch (err) {}
+          }
+          closeControlConnection();
+          if (localStream) {
+            localStream.getTracks().forEach(function (track) {
+              track.stop();
+            });
+            localStream = null;
+          }
+          if (peer) {
+            try {
+              peer.destroy();
+            } catch (err) {}
+          }
+        });
+
+        initializeApp();
+      })();
+    </script>
+  </body>
+</html>
+```

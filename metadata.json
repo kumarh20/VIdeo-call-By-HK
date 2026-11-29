@@ -1,0 +1,6 @@
+{
+  "name": "VIdeo Call by HK",
+  "description": "Minimalist 1-to-1 WebRTC video and audio calling web application.",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
