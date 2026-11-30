@@ -627,17 +627,21 @@
         display: block;
       }
 
+      #localVideo.rear-cam {
+        transform: none;
+      }
+
       .controls-bar {
         position: absolute;
         left: 50%;
         bottom: max(16px, env(safe-area-inset-bottom));
         transform: translateX(-50%);
         width: calc(100% - 24px);
-        max-width: 440px;
+        max-width: 500px;
         display: flex;
         align-items: center;
-        gap: 8px;
-        padding: 10px;
+        gap: 6px;
+        padding: 8px;
         background-color: rgba(255, 255, 255, 0.92);
         backdrop-filter: blur(14px);
         border: 1px solid rgba(36, 31, 40, 0.08);
@@ -648,8 +652,9 @@
 
       .controls-bar button {
         flex: 1;
-        padding: 10px 8px;
-        font-size: 0.8125rem;
+        padding: 10px 6px;
+        font-size: 0.78rem;
+        gap: 5px;
         border-radius: 14px;
       }
 
@@ -667,6 +672,24 @@
         width: 18px;
         height: 18px;
         flex-shrink: 0;
+      }
+
+      @media (max-width: 380px) {
+        .controls-bar {
+          gap: 4px;
+          padding: 7px;
+        }
+
+        .controls-bar button {
+          padding: 9px 4px;
+          font-size: 0.72rem;
+          gap: 4px;
+        }
+
+        .control-icon {
+          width: 15px;
+          height: 15px;
+        }
       }
 
       @media (max-width: 340px) {
@@ -943,6 +966,17 @@
             <span id="camLabel">Cam On</span>
           </button>
 
+          <button id="switchCamBtn" type="button" class="btn-neutral">
+            <svg class="control-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M11 19H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5" />
+              <path d="M13 5h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5" />
+              <circle cx="12" cy="12" r="3" />
+              <path d="m18 22-3-3 3-3" />
+              <path d="m6 2 3 3-3 3" />
+            </svg>
+            <span id="switchCamLabel">Flip</span>
+          </button>
+
           <button id="endCallBtn" type="button" class="btn-danger">
             <svg class="control-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-3.33-2.67m-2.67-3.34a19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91" />
@@ -1046,6 +1080,7 @@
         const micLabel = document.getElementById("micLabel");
         const camBtn = document.getElementById("camBtn");
         const camLabel = document.getElementById("camLabel");
+        const switchCamBtn = document.getElementById("switchCamBtn");
         const endCallBtn = document.getElementById("endCallBtn");
 
         let appState = STATES.INITIALIZING;
@@ -1065,6 +1100,8 @@
         let isMicEnabled = true;
         let isCamEnabled = true;
         let isRequestingMedia = false;
+        let currentFacingMode = "user";
+        let isSwitchingCam = false;
 
         let activeGroupId = "";
         let hostPeer = null;
@@ -1238,6 +1275,8 @@
           camLabel.textContent = "Cam On";
           camBtn.classList.remove("btn-danger");
           camBtn.classList.add("btn-neutral");
+          currentFacingMode = "user";
+          localVideo.classList.remove("rear-cam");
         }
 
         function setState(nextState, options) {
@@ -2157,7 +2196,161 @@
             });
             localStream = null;
           }
+          currentFacingMode = "user";
+          localVideo.classList.remove("rear-cam");
           localVideo.srcObject = null;
+        }
+
+        async function acquireVideoTrack(videoConstraints) {
+          const primaryConstraints = {
+            audio: false,
+            video: Object.assign(
+              {
+                width: { ideal: 1920, max: 1920 },
+                height: { ideal: 1080, max: 1080 },
+                frameRate: { ideal: 30, max: 30 }
+              },
+              videoConstraints
+            )
+          };
+          let tempStream;
+          try {
+            tempStream = await navigator.mediaDevices.getUserMedia(primaryConstraints);
+          } catch (err) {
+            if (err && (err.name === "OverconstrainedError" || err.name === "ConstraintNotSatisfiedError")) {
+              const fallbackConstraints = {
+                audio: false,
+                video: Object.assign(
+                  {
+                    width: { ideal: 1280, max: 1280 },
+                    height: { ideal: 720, max: 720 },
+                    frameRate: { ideal: 24, max: 24 }
+                  },
+                  videoConstraints
+                )
+              };
+              tempStream = await navigator.mediaDevices.getUserMedia(fallbackConstraints);
+            } else {
+              throw err;
+            }
+          }
+          return tempStream.getVideoTracks()[0];
+        }
+
+        async function replaceVideoTrackOnPeers(newTrack) {
+          const pcs = [];
+          if (activeCall && activeCall.peerConnection) {
+            pcs.push(activeCall.peerConnection);
+          }
+          groupCalls.forEach(function (call) {
+            if (call && call.peerConnection) {
+              pcs.push(call.peerConnection);
+            }
+          });
+
+          for (let i = 0; i < pcs.length; i++) {
+            const pc = pcs[i];
+            if (!pc || typeof pc.getSenders !== "function") continue;
+            const senders = pc.getSenders();
+            for (let j = 0; j < senders.length; j++) {
+              const sender = senders[j];
+              const isVideoSender =
+                (sender.track && sender.track.kind === "video") ||
+                (!sender.track &&
+                  typeof pc.getTransceivers === "function" &&
+                  pc.getTransceivers().some(function (t) {
+                    return t.sender === sender && t.receiver && t.receiver.track && t.receiver.track.kind === "video";
+                  }));
+              if (isVideoSender) {
+                try {
+                  await sender.replaceTrack(newTrack);
+                } catch (err) {}
+              }
+            }
+            const monitor = pcMonitors.get(pc);
+            applyQualityTier(pc, monitor ? monitor.tier : 2);
+          }
+        }
+
+        async function switchCamera() {
+          if (!localStream || appState !== STATES.IN_CALL || isSwitchingCam) return;
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+
+          isSwitchingCam = true;
+          switchCamBtn.disabled = true;
+
+          const targetFacingMode = currentFacingMode === "user" ? "environment" : "user";
+          const oldTracks = localStream.getVideoTracks();
+          const oldTrack = oldTracks[0] || null;
+          const oldDeviceId = oldTrack && typeof oldTrack.getSettings === "function" ? oldTrack.getSettings().deviceId : null;
+          let newTrack = null;
+
+          try {
+            try {
+              newTrack = await acquireVideoTrack({ facingMode: { exact: targetFacingMode } });
+            } catch (err) {
+              const errName = err && err.name ? err.name : "";
+              if (errName === "NotReadableError" || errName === "TrackStartError" || errName === "AbortError") {
+                oldTracks.forEach(function (track) {
+                  try {
+                    track.stop();
+                  } catch (stopErr) {}
+                });
+                try {
+                  newTrack = await acquireVideoTrack({ facingMode: { exact: targetFacingMode } });
+                } catch (retryErr) {
+                  newTrack = await acquireVideoTrack({ facingMode: currentFacingMode });
+                }
+              } else if (typeof navigator.mediaDevices.enumerateDevices === "function") {
+                const devices = await navigator.mediaDevices.enumerateDevices();
+                const videoInputs = devices.filter(function (d) {
+                  return d.kind === "videoinput";
+                });
+                if (videoInputs.length >= 2) {
+                  const currentIndex = videoInputs.findIndex(function (d) {
+                    return d.deviceId && d.deviceId === oldDeviceId;
+                  });
+                  const nextIndex = currentIndex >= 0 ? (currentIndex + 1) % videoInputs.length : 1;
+                  const nextDevice = videoInputs[nextIndex];
+                  if (nextDevice && nextDevice.deviceId) {
+                    newTrack = await acquireVideoTrack({ deviceId: { exact: nextDevice.deviceId } });
+                  }
+                }
+              }
+            }
+
+            if (!newTrack) {
+              showToast("No second camera found");
+              return;
+            }
+
+            newTrack.enabled = isCamEnabled;
+            oldTracks.forEach(function (track) {
+              if (track !== newTrack) {
+                try {
+                  localStream.removeTrack(track);
+                } catch (err) {}
+                try {
+                  track.stop();
+                } catch (err) {}
+              }
+            });
+            localStream.addTrack(newTrack);
+            localVideo.srcObject = localStream;
+            localVideo.play().catch(function () {});
+
+            await replaceVideoTrackOnPeers(newTrack);
+
+            const settings = typeof newTrack.getSettings === "function" ? newTrack.getSettings() : {};
+            const detectedFacing = settings && settings.facingMode ? settings.facingMode : targetFacingMode;
+            currentFacingMode = detectedFacing;
+            localVideo.classList.toggle("rear-cam", currentFacingMode !== "user");
+          } catch (err) {
+            showToast("Unable to switch camera");
+          } finally {
+            isSwitchingCam = false;
+            switchCamBtn.disabled = false;
+          }
         }
 
         async function ensureLocalStream() {
@@ -2182,6 +2375,8 @@
               throw mediaErr;
             }
           }
+          currentFacingMode = "user";
+          localVideo.classList.remove("rear-cam");
           localVideo.srcObject = localStream;
           localVideo.muted = true;
           return localStream;
@@ -2432,6 +2627,10 @@
           camLabel.textContent = isCamEnabled ? "Cam On" : "Cam Off";
           camBtn.classList.toggle("btn-danger", !isCamEnabled);
           camBtn.classList.toggle("btn-neutral", isCamEnabled);
+        });
+
+        switchCamBtn.addEventListener("click", function () {
+          switchCamera();
         });
 
         endCallBtn.addEventListener("click", function () {
