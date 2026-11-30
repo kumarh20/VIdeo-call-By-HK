@@ -788,7 +788,7 @@
       <section id="lobbyCard" class="card">
         <div class="header-block">
           <h1 class="app-title">Video Call Anywhere</h1>
-          <p id="statusLine" class="status-line">Initializing camera &amp; network...</p>
+          <p id="statusLine" class="status-line">Connecting to network...</p>
         </div>
 
         <div id="initErrorBanner" class="error-banner hidden" role="alert">
@@ -1064,6 +1064,7 @@
         let copyTimeout = null;
         let isMicEnabled = true;
         let isCamEnabled = true;
+        let isRequestingMedia = false;
 
         let activeGroupId = "";
         let hostPeer = null;
@@ -1252,7 +1253,7 @@
           statusLine.classList.remove("ready", "calling");
 
           if (nextState === STATES.INITIALIZING) {
-            statusLine.textContent = "Initializing camera & network...";
+            statusLine.textContent = "Connecting to network...";
             if (opts.error) {
               initErrorMessage.textContent = opts.error;
               initErrorBanner.classList.remove("hidden");
@@ -1738,9 +1739,10 @@
           closeControlConnection();
           cleanupGroupState();
           remoteVideo.srcObject = null;
+          stopLocalStream();
           stopTimer();
           resetMediaToggles();
-          if (localStream && peer && !peer.destroyed) {
+          if (peer && !peer.destroyed) {
             setState(STATES.IDLE);
           }
           if (showEndedToast) {
@@ -2057,9 +2059,7 @@
           instance.on("open", function (id) {
             if (peer !== instance) return;
             myId = id;
-            if (localStream) {
-              setState(STATES.IDLE);
-            }
+            setState(STATES.IDLE);
           });
 
           instance.on("connection", function (conn) {
@@ -2148,25 +2148,48 @@
           });
         }
 
-        async function initializeApp() {
+        function stopLocalStream() {
+          if (localStream) {
+            localStream.getTracks().forEach(function (track) {
+              try {
+                track.stop();
+              } catch (err) {}
+            });
+            localStream = null;
+          }
+          localVideo.srcObject = null;
+        }
+
+        async function ensureLocalStream() {
+          if (localStream) {
+            const hasLiveTrack = localStream.getTracks().some(function (track) {
+              return track.readyState === "live";
+            });
+            if (hasLiveTrack) {
+              return localStream;
+            }
+            stopLocalStream();
+          }
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            throw new Error("Camera and microphone access is not supported in this browser.");
+          }
+          try {
+            localStream = await navigator.mediaDevices.getUserMedia(MEDIA_CONSTRAINTS);
+          } catch (mediaErr) {
+            if (mediaErr && (mediaErr.name === "OverconstrainedError" || mediaErr.name === "ConstraintNotSatisfiedError")) {
+              localStream = await navigator.mediaDevices.getUserMedia(FALLBACK_MEDIA_CONSTRAINTS);
+            } else {
+              throw mediaErr;
+            }
+          }
+          localVideo.srcObject = localStream;
+          localVideo.muted = true;
+          return localStream;
+        }
+
+        function initializeApp() {
           setState(STATES.INITIALIZING);
           try {
-            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-              throw new Error("Camera and microphone access is not supported in this browser.");
-            }
-            if (!localStream) {
-              try {
-                localStream = await navigator.mediaDevices.getUserMedia(MEDIA_CONSTRAINTS);
-              } catch (mediaErr) {
-                if (mediaErr && (mediaErr.name === "OverconstrainedError" || mediaErr.name === "ConstraintNotSatisfiedError")) {
-                  localStream = await navigator.mediaDevices.getUserMedia(FALLBACK_MEDIA_CONSTRAINTS);
-                } else {
-                  throw mediaErr;
-                }
-              }
-              localVideo.srcObject = localStream;
-              localVideo.muted = true;
-            }
             createPeerInstance();
           } catch (err) {
             const msg = err && err.message ? (err.name ? err.name + ": " + err.message : err.message) : String(err);
@@ -2208,7 +2231,10 @@
         });
 
         retryBtn.addEventListener("click", function () {
-          initializeApp();
+          initErrorBanner.classList.add("hidden");
+          if (!peer || peer.destroyed || appState === STATES.INITIALIZING) {
+            initializeApp();
+          }
         });
 
         copyIdBtn.addEventListener("click", async function () {
@@ -2271,36 +2297,73 @@
           updateGroupButtonState();
         });
 
-        callForm.addEventListener("submit", function (event) {
+        callForm.addEventListener("submit", async function (event) {
           event.preventDefault();
           const targetId = peerInput.value.trim().toUpperCase();
-          if (!targetId || targetId === myId || appState !== STATES.IDLE || !peer || !localStream) {
+          if (!targetId || targetId === myId || appState !== STATES.IDLE || !peer || isRequestingMedia) {
             return;
           }
 
-          callMode = "direct";
-          controlConn = peer.connect(targetId, { reliable: true });
-          attachControlHandlers(controlConn);
+          isRequestingMedia = true;
+          callBtn.disabled = true;
+          initErrorBanner.classList.add("hidden");
+          try {
+            const stream = await ensureLocalStream();
+            if (appState !== STATES.IDLE || !peer || peer.destroyed) {
+              stopLocalStream();
+              return;
+            }
+            callMode = "direct";
+            controlConn = peer.connect(targetId, { reliable: true });
+            attachControlHandlers(controlConn);
 
-          const outgoingCall = peer.call(targetId, localStream, {
-            metadata: { mode: "direct" }
-          });
-          if (!outgoingCall) {
-            endActiveSession(false);
-            return;
+            const outgoingCall = peer.call(targetId, stream, {
+              metadata: { mode: "direct" }
+            });
+            if (!outgoingCall) {
+              endActiveSession(false);
+              return;
+            }
+
+            setState(STATES.RINGING, { direction: "outgoing", peerId: targetId });
+            attachDirectCallLifecycle(outgoingCall);
+          } catch (err) {
+            const msg = err && err.message ? (err.name ? err.name + ": " + err.message : err.message) : String(err);
+            initErrorMessage.textContent = msg;
+            initErrorBanner.classList.remove("hidden");
+            showToast("Camera/mic permission required");
+          } finally {
+            isRequestingMedia = false;
+            updateCallButtonState();
           }
-
-          setState(STATES.RINGING, { direction: "outgoing", peerId: targetId });
-          attachDirectCallLifecycle(outgoingCall);
         });
 
-        groupForm.addEventListener("submit", function (event) {
+        groupForm.addEventListener("submit", async function (event) {
           event.preventDefault();
           const groupId = groupInput.value.trim().toUpperCase();
-          if (!groupId || appState !== STATES.IDLE || !peer || !localStream) {
+          if (!groupId || appState !== STATES.IDLE || !peer || isRequestingMedia) {
             return;
           }
-          startOrJoinGroup(groupId);
+
+          isRequestingMedia = true;
+          joinGroupBtn.disabled = true;
+          initErrorBanner.classList.add("hidden");
+          try {
+            await ensureLocalStream();
+            if (appState !== STATES.IDLE || !peer || peer.destroyed) {
+              stopLocalStream();
+              return;
+            }
+            startOrJoinGroup(groupId);
+          } catch (err) {
+            const msg = err && err.message ? (err.name ? err.name + ": " + err.message : err.message) : String(err);
+            initErrorMessage.textContent = msg;
+            initErrorBanner.classList.remove("hidden");
+            showToast("Camera/mic permission required");
+          } finally {
+            isRequestingMedia = false;
+            updateGroupButtonState();
+          }
         });
 
         cancelCallBtn.addEventListener("click", function () {
@@ -2311,13 +2374,35 @@
           endActiveSession(false);
         });
 
-        acceptBtn.addEventListener("click", function () {
-          if (appState !== STATES.RINGING || ringingMode !== "incoming" || !pendingCall || !localStream) return;
-          const callToAnswer = pendingCall;
-          pendingCall = null;
-          callMode = "direct";
-          callToAnswer.answer(localStream);
-          attachDirectCallLifecycle(callToAnswer);
+        acceptBtn.addEventListener("click", async function () {
+          if (appState !== STATES.RINGING || ringingMode !== "incoming" || !pendingCall || isRequestingMedia) return;
+          isRequestingMedia = true;
+          acceptBtn.disabled = true;
+          initErrorBanner.classList.add("hidden");
+          try {
+            const stream = await ensureLocalStream();
+            if (appState !== STATES.RINGING || ringingMode !== "incoming" || !pendingCall) {
+              stopLocalStream();
+              return;
+            }
+            const callToAnswer = pendingCall;
+            pendingCall = null;
+            callMode = "direct";
+            callToAnswer.answer(stream);
+            attachDirectCallLifecycle(callToAnswer);
+          } catch (err) {
+            const msg = err && err.message ? (err.name ? err.name + ": " + err.message : err.message) : String(err);
+            if (pendingCall) {
+              sendControlMessage(pendingCall.peer, { type: "rejected" });
+            }
+            endActiveSession(false);
+            initErrorMessage.textContent = msg;
+            initErrorBanner.classList.remove("hidden");
+            showToast("Camera/mic permission required");
+          } finally {
+            isRequestingMedia = false;
+            acceptBtn.disabled = false;
+          }
         });
 
         rejectBtn.addEventListener("click", function () {
